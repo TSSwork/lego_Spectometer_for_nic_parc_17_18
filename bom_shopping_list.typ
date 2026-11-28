@@ -97,9 +97,8 @@
   [*JST-XH 4-Pin* (2.54 mm) Wire + Male Header Set], [*2 sets*], [Duino.lk (`15 cm` 28AWG)], [Plug-and-play connectors for `AS5600 #1` (4 wires) and `AS5600 #2` (3 wires).],
   [*DuPont Jumper Wires* (Female–Female & Male–Male, 20 cm)], [*1 strip ea*], [Duino.lk], [Female ends plug straight onto downward AS5600 male header pins underneath the cradles.],
   [*18650 3.7V* Rechargeable Li-Ion Battery], [*2*], [Duino.lk], [Fits lab's 2-cell casing (`7.4–8.4V` series) to power LM2596 buck → ULN2003 stepper.],
-  [*M3 × 10 mm* Screws + M3 Hex Nuts], [*15 sets*], [Duino.lk (`ACS4061` / `CNC4789`)], [Mounts: AS5600 cradles (4), Laser block (3), Sensor R box (2), Arm slit head (2) + 4 spare.],
+  [*M3 × 12 mm* (or `16 mm`) Screws + M3 Hex Nuts], [*20 sets*], [Duino.lk (`ACS4061` / `CNC4789`)], [Mounts *almost everything*: 4× corner feet (side-slot nuts!), 2× AS5600 cradles (4), Laser block (3), Sensor R box (2), Arm slit head (2) + 5 spare.],
   [*M3 × 25 mm* Screws + M3 Hex Nuts], [*4 sets*], [Duino.lk (`ACS4061` / `CNC4789`)], [Clamps `28BYJ-48` top metal ears through baseplate into `11_stepper_under_cradle` (2 + 2 spare).],
-  [*M3 × 30 mm* Screws + M3 Hex Nuts], [*6 sets*], [Duino.lk (`ACS4061` / `CNC4789`)], [Bolts the 4× `25 mm` tall corner feet (`10_base_foot`) to the `4 mm` baseplate (4 + 2 spare).],
 )
 
 // ==================== 3. LAB / HOME / BOOKSHOP ====================
@@ -143,7 +142,7 @@
   (2.8fr, 1.4fr, 2.2fr),
   ("Category", "Estimated Cost (LKR)", "Notes"),
   [Tronic.lk electronics + 2× `608ZZ` bearings + `28BYJ-48`], [~Rs. 2,300 – 3,000], [`28BYJ-48` (480) + 2× `AS5600` + 2× `608ZZ` + `KY-008` + `LM358` + `LM2596` + buzzer/passives],
-  [Duino.lk photodiodes + JST-XH + M3 bolts + 2× `18650`], [~Rs. 1,400 – 1,900], [3× `BPW34` + 6× `JST-XH` sets + M3 screws/nuts (`10/25/30 mm`) + 2× `18650` cells],
+  [Duino.lk photodiodes + JST-XH + M3 bolts + 2× `18650`], [~Rs. 1,400 – 1,850], [3× `BPW34` + 6× `JST-XH` sets + M3 screws/nuts (`12 mm` & `25 mm` only!) + 2× `18650` cells],
   [Hardware / Bookshop consumables], [~Rs. 100 – 250], [Teflon tape already at home; sandpaper + black tape + file cover],
   [*Total Hardware & Electronics (excl. PLA spool)*], [*~Rs. 3,800 – 5,150*], [Right around the Rs. 5,000 ceiling (drop 18650s if using a spare 5V phone charger → saves ~Rs. 800!)],
   [3D Printing PLA (`~136 g` used of `1 kg` spool)], [~Rs. 545 effective], [Full 1 kg generic PLA spool is ~Rs. 4,000; 1 spool prints *7 complete spectrometers*.],

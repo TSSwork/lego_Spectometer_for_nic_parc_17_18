@@ -312,16 +312,16 @@ def build_01_unified_baseplate():
     # 4. AS5600 #2 arm encoder pinion shaft clearance hole (Ø10.2 mm for sturdy Ø9.4 mm magnet-cup shaft!)
     part -= Pos(ENC_SHAFT_X, ENC_SHAFT_Y, -BASE_THICK / 2.0) * Cylinder(5.1, BASE_THICK + 2.0)
 
-    # 5. M3 mounting holes for under-mounted AS5600 #1 cradle (center) and AS5600 #2 cradle
+    # 5. M3 mounting holes for under-mounted AS5600 #1 cradle (center) and AS5600 #2 cradle (±18.5 mm -> clear of cradle wall!)
     for (cx, cy) in [(0.0, 0.0), (ENC_SHAFT_X, ENC_SHAFT_Y)]:
-        for dy in (-16.5, 16.5):
+        for dy in (-18.5, 18.5):
             # Place cradle ears along Y for #1, along X for #2 to avoid collar/shaft
             hx = cx + (0.0 if cx == 0.0 else dy)
             hy = cy + (dy if cx == 0.0 else 0.0)
             part -= Pos(hx, hy, -BASE_THICK / 2.0) * Cylinder(M3_HOLE_D / 2.0, BASE_THICK + 2.0)
 
-    # 6. M3 mounting holes for Fixed Laser Mount Block (at LASER_X, Y = ±9.0)
-    for dy in (-9.0, 9.0):
+    # 6. M3 mounting holes for Fixed Laser Mount Block (at LASER_X, Y = ±13.0 -> 5.5 mm clear of pillar for screwdriver!)
+    for dy in (-13.0, 13.0):
         part -= Pos(LASER_X, dy, -BASE_THICK / 2.0) * Cylinder(M3_HOLE_D / 2.0, BASE_THICK + 2.0)
 
     # 6b. Wire pass-through slot behind KY-008 laser block (drops 2-pin JST wire neatly under base)
@@ -399,15 +399,14 @@ def build_02_prism_table_gear():
     key_flat = Pos(0, 0, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Box(6.2, BEARING_ID + 2.0, TABLE_GEAR_H + 2.0)
     part -= (key_cyl & key_flat)
 
-    # Two M3 bolt holes beside Base BC (at 2 mm air gap + 9 mm into Sensor R box center)
-    # Centered at u = 27 mm from B(0, -20) along BC unit tangent (sqrt3/2, +1/2), outward normal (1/2, -sqrt3/2)
+    # Two EXTERNAL M3 bolt holes beside Base BC (at dx = ±16.0 mm -> 4.0 mm outside diffuser box walls for screwdriver!)
     tx, ty = math.sqrt(3) / 2.0, 0.5
     nx, ny = 0.5, -math.sqrt(3) / 2.0
     u_c = 27.0
     box_dist = 2.0 + 7.5  # 2 mm air gap + half of 15 mm deep diffuser box
     bx = u_c * tx + box_dist * nx
     by = -PRISM_SIDE / 2.0 + u_c * ty + box_dist * ny
-    for du in (-9.0, 9.0):
+    for du in (-16.0, 16.0):
         hx = bx + du * tx
         hy = by + du * ty
         part -= Pos(hx, hy, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Cylinder(M3_HOLE_D / 2.0, TABLE_GEAR_H + 2.0)
@@ -470,6 +469,8 @@ def build_03_sensor_r_diffuser_box():
 
     # Build in local box frame (X = along BC, Y = outward normal away from prism, Z = up from 0)
     outer = Pos(0, 0, box_h / 2.0) * Box(box_w, box_d, box_h)
+    # External M3 mounting ear tabs sticking cleanly outside box walls (dx = ±16 mm -> easy top screwdriver access!)
+    ear_tabs = Pos(0, 0, 2.0) * Box(40.0, 9.0, 4.0)
     # Outward rear wire spout / strain-relief boss extending +8 mm outward along +Y (past table edge!)
     spout = Pos(0, box_d / 2.0 + 4.0, 6.0) * Box(9.0, 8.0, 12.0)
     # Hollow interior cavity (2.4 mm walls, 2.5 mm floor)
@@ -482,10 +483,10 @@ def build_03_sensor_r_diffuser_box():
     wire_uchannel = Pos(0, box_d / 2.0 + 4.0, 12.0) * Box(4.5, 13.0, 14.0)
     zip_notch = Pos(0, box_d / 2.0 + 5.5, 11.5) * Box(11.0, 2.5, 2.0)
 
-    local_box = outer + spout - cavity - front_slot - diode_slot - wire_uchannel - zip_notch
-    # Mounting holes on left/right bottom for M3 bolts into prism table
-    for dx in (-9.0, 9.0):
-        local_box -= Pos(dx, 0, 1.25) * Cylinder(M3_HOLE_D / 2.0, 4.0)
+    local_box = outer + ear_tabs + spout - cavity - front_slot - diode_slot - wire_uchannel - zip_notch
+    # External M3 bolt holes at dx = ±16.0 mm (4 mm clear of outer box wall -> plenty of room for M3 head & driver!)
+    for dx in (-16.0, 16.0):
+        local_box -= Pos(dx, 0, 2.0) * Cylinder(M3_HOLE_D / 2.0, 6.0)
 
     return Pos(bx, by, TABLE_DECK_Z) * Rot(0, 0, -150.0) * local_box
 
@@ -534,16 +535,16 @@ def build_05_manual_detector_arm():
     ]
     pointer = extrude(make_face(Wire.make_polygon(pointer_pts)), ARM_THICK)
 
-    # Tactile thumb handle tab sticking slightly outward on the side of the arm tip
-    pad = Pos(ARM_SLIT_R - 4.0, 0.0, ARM_Z0 + ARM_THICK / 2.0) * Box(18.0, 22.0, ARM_THICK)
+    # Wide mounting pad at arm tip (36 mm wide -> M3 holes at Y = ±14 mm sit 5.0 mm CLEAR outside Part 06 tower!)
+    pad = Pos(ARM_SLIT_R - 4.0, 0.0, ARM_Z0 + ARM_THICK / 2.0) * Box(18.0, 36.0, ARM_THICK)
 
     part = hub + sector + beam + pointer + pad
 
     # Central rotating bore (Ø28.7 mm)
     part -= Pos(0, 0, ARM_Z0 + ARM_THICK / 2.0) * Cylinder((COLLAR_OD + 2.0 * CLEARANCE_SLIDE) / 2.0, ARM_THICK + 2.0)
 
-    # Two M3 bolt holes + underside captive hex nut pockets for bolting Part 6 (Arm Slit Head)
-    for dy in (-7.0, 7.0):
+    # Two wide-clear M3 bolt holes (Y = ±14 mm) + visible underside captive M3 hex nut pockets!
+    for dy in (-14.0, 14.0):
         part -= Pos(ARM_SLIT_R - 4.0, dy, ARM_Z0 + ARM_THICK / 2.0) * Cylinder(M3_HOLE_D / 2.0, ARM_THICK + 2.0)
         part -= Pos(ARM_SLIT_R - 4.0, dy, ARM_Z0) * hex_prism(M3_NUT_AF, M3_NUT_H)
 
@@ -553,19 +554,16 @@ def build_05_manual_detector_arm():
 def build_06_arm_slit_head():
     """
     Part 6: Open-Top Manual Arm 1.2 mm Vertical Slit + BPW34 #1 Housing with
-    45°-supported outward wire spout (ZERO slicer supports!).
-    - Wide open-top drop-in chamber (10 x 12 mm) lets you place the BPW34 easily from
-      above onto an auto-height shelf (centers BPW34 active window at exact Z_BEAM = 34 mm!).
-    - Open-top 4.5 mm rear U-channel lets you lay wires straight out the back without
-      threading through a blind tunnel; 45° ramp under the spout eliminates all supports.
+    53°-supported outward wire spout (ZERO slicer supports!) and WIDE external
+    M3 mounting ears (Y = ±14 mm -> 5.0 mm clear of tower walls for easy hand-screwing!).
     Print orientation: flat on base flange (Z = 6.5 mm). ZERO supports!
     """
     z_bot = ARM_Z0 + ARM_THICK  # 6.5 mm
     head_h = 36.5               # reaches Z = 43.0 mm
     head_x = ARM_SLIT_R - 4.0   # centered at X = 92 mm
 
-    # Base mounting flange + sturdy open-top vertical tower (X = 87..101, Y = -9..+9)
-    flange = Pos(head_x, 0.0, z_bot + 2.5) * Box(16.0, 22.0, 5.0)
+    # Wide external base mounting flange (36 mm wide -> ears at Y = ±14 mm clearly visible outside 18 mm tower!)
+    flange = Pos(head_x, 0.0, z_bot + 2.5) * Box(16.0, 36.0, 5.0)
     tower = Pos(head_x + 2.0, 0.0, z_bot + head_h / 2.0) * Box(14.0, 18.0, head_h)
 
     # Self-supporting steep 53° gusseted rear wire spout (+X = 101..109 mm, < 37° from vertical -> ZERO supports!)
@@ -583,18 +581,17 @@ def build_06_arm_slit_head():
     # Vertical 1.2 mm front slit facing prism center (Z = 28..40 mm -> centered at Z_BEAM = 34.0 mm)
     part -= Pos(head_x - 3.5, 0.0, Z_BEAM) * Box(6.0, 1.2, 12.0)
 
-    # WIDE OPEN-TOP DROP-IN CHAMBER (10 mm deep x 12 mm wide, from shelf Z = 31.7 mm right through OPEN TOP!)
-    # Resting a 4.6 mm tall BPW34 on Z = 31.7 mm automatically aligns its center to Z_BEAM = 34.0 mm!
+    # WIDE OPEN-TOP DROP-IN CHAMBER (8 mm deep x 12 mm wide, from shelf Z = 31.7 mm right through OPEN TOP!)
     part -= Pos(head_x + 3.0, 0.0, 31.7 + 14.0 / 2.0) * Box(8.0, 12.0, 14.0)
 
-    # Open-top 4.5 mm wide rear wire U-channel (drop wires straight down from above & out the back!)
+    # Open-top 4.8 mm wide rear wire U-channel (drop wires straight down from above & out the back!)
     part -= Pos(head_x + 12.0, 0.0, 30.0 + 15.0 / 2.0) * Box(13.0, 4.8, 15.0)
     # Zip-tie strain-relief side grooves on the spout exterior (no bottom overhang!)
     for sy in (-5.0, 5.0):
         part -= Pos(head_x + 13.5, sy, z_bot + 26.0) * Box(2.5, 1.8, 9.0)
 
-    # M3 flange mounting holes
-    for dy in (-7.0, 7.0):
+    # External M3 flange mounting holes at Y = ±14.0 mm (5.0 mm clear outside tower walls!)
+    for dy in (-14.0, 14.0):
         part -= Pos(head_x, dy, z_bot + 2.5) * Cylinder(M3_HOLE_D / 2.0, 8.0)
 
     return part
@@ -602,30 +599,35 @@ def build_06_arm_slit_head():
 
 def build_07_laser_mount_block():
     """
-    Part 7: Fixed KY-008 650 nm Laser Holder + Clip-On Pinhole Zeroing Card Slot.
-    Bolts onto unified baseplate at X = -76 mm, Y = 0, locking laser optical axis
-    permanently at Z_BEAM = 34.0 mm (co-planar with Prism, Sensor R & Arm Slit!).
+    Part 7: Open-Top KY-008 650 nm Laser Cradle + Closed Front Alignment Ring + Pinhole Slot!
+    - Front 6 mm keeps a FULL CLOSED Ø6.9 mm circle to grip & align the KY-008 brass head
+      concentrically at Z_BEAM = 34.0 mm (plus front 1.8 mm slot for white pinhole card).
+    - Rear 15 mm is WIDE OPEN FROM ABOVE (U-cradle) so you can hold/insert the KY-008 PCB
+      and wires easily with your fingers!
+    - External M3 mounting ears at Y = ±13.0 mm sit 5.5 mm CLEAR outside the 15 mm pillar
+      for effortless top screwdriver access!
     Print orientation: flat bottom on bed. ZERO supports!
     """
-    block_w = 24.0   # X length
-    block_d = 26.0   # Y width
+    block_w = 24.0   # X length (-88 .. -64 mm)
+    block_d = 35.0   # Y flange width -> ears at Y = ±13.0 mm (5.5 mm clear of 15 mm pillar!)
     block_h = 41.0   # Z = 0..41 mm (beam at Z = 34.0 mm)
 
     flange = Pos(LASER_X, 0.0, 3.0) * Box(block_w, block_d, 6.0)
-    pillar = Pos(LASER_X, 0.0, block_h / 2.0) * Box(block_w - 4.0, 15.0, block_h)
+    pillar = Pos(LASER_X, 0.0, block_h / 2.0) * Box(block_w - 2.0, 15.0, block_h)
     part = flange + pillar
 
-    # Laser barrel through-bore along X at exact Z_BEAM = 34.0 mm (Ø6.9 mm snug fit for Ø6.5 mm brass head)
+    # 1. Front closed concentric barrel bore (Ø6.9 mm along X at Z_BEAM = 34.0 mm)
     part -= Pos(LASER_X, 0.0, Z_BEAM) * Rot(0, 90, 0) * Cylinder((LASER_BARREL_D + 0.4) / 2.0, block_w + 4.0)
-    # Rear PCB clearance recess for KY-008 board (15.5 mm wide)
-    part -= Pos(LASER_X - 8.5, 0.0, Z_BEAM - 3.0) * Box(8.0, 11.0, 18.0)
-    # Top M3 set-screw hole to gently lock laser barrel after focusing
-    part -= Pos(LASER_X, 0.0, block_h - 3.0) * Cylinder(M3_HOLE_D / 2.0, 10.0)
-    # Front 1.5 mm wide slot on nose for slipping in the white paper pinhole normal-zero card!
-    part -= Pos(LASER_X + 8.0, 0.0, Z_BEAM) * Box(1.8, 16.0, 15.0)
+    # 2. OPEN-TOP rear insertion cradle (cuts away top of rear 15 mm: X = -88..-73, leaving front 6 mm ring closed!)
+    # Shelf at Z = 30.5 mm supports the KY-008 body & lets your fingers grip & slide the barrel into the front ring!
+    part -= Pos(LASER_X - 4.5, 0.0, 30.5 + 14.0 / 2.0) * Box(15.0, 10.6, 14.0)
+    # 3. Front 1.8 mm wide slot on nose for slipping in the white paper pinhole normal-zero card!
+    part -= Pos(LASER_X + 8.8, 0.0, Z_BEAM) * Box(1.8, 16.0, 15.0)
+    # 4. Top M3 gentle retention screw right over the CLOSED front collar (X = LASER_X + 4.5)
+    part -= Pos(LASER_X + 4.5, 0.0, block_h - 3.0) * Cylinder(M3_HOLE_D / 2.0, 9.0)
 
-    # M3 baseplate mounting holes (Y = ±9.0 mm)
-    for dy in (-9.0, 9.0):
+    # External M3 baseplate mounting holes at Y = ±13.0 mm (5.5 mm clear of 15 mm pillar!)
+    for dy in (-13.0, 13.0):
         part -= Pos(LASER_X, dy, 3.0) * Cylinder(M3_HOLE_D / 2.0, 10.0)
 
     return part
@@ -665,8 +667,8 @@ def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.
     cradle_h = 7.0   # hangs from Z = -4.0 down to Z = -11.0
     z_top = -BASE_THICK
     outer = Pos(0, 0, z_top - cradle_h / 2.0) * Box(AS5600_PCB_CLEAR + 2 * wall, AS5600_PCB_CLEAR + 2 * wall, cradle_h)
-    # Full-height mounting ears along ±Y (flat top & bottom -> 0% overhang!)
-    ears = Pos(0, 0, z_top - cradle_h / 2.0) * Box(12.0, 39.0, cradle_h)
+    # Full-height mounting ears along ±Y (±18.5 mm -> 4.3 mm clear of cradle body for easy hand tightening!)
+    ears = Pos(0, 0, z_top - cradle_h / 2.0) * Box(12.0, 45.0, cradle_h)
     # Recessed pocket for 23.6 x 23.6 mm PCB (floor 2.0 mm thick at bottom, PCB rests at Z = -9.0..-7.4, IC top = -6.2)
     pocket = Pos(0, 0, z_top - (cradle_h - 2.0) / 2.0 + 0.3) * Box(AS5600_PCB_CLEAR, AS5600_PCB_CLEAR, cradle_h - 1.4)
     # Wide open U-slots on BOTH +X and -X walls (for optional right-angle headers & easy PCB drop-in)
@@ -676,7 +678,7 @@ def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.
     pin_slot_r = Pos(6.8, 0, z_top - cradle_h + 1.0) * Box(4.8, 14.5, 5.0)
 
     part = outer + ears - pocket - wire_slot_both_sides - pin_slot_l - pin_slot_r
-    for dy in (-16.5, 16.5):
+    for dy in (-18.5, 18.5):
         part -= Pos(0, dy, z_top - cradle_h / 2.0) * Cylinder(M3_HOLE_D / 2.0, cradle_h + 2.0)
 
     return Pos(cx, cy, 0.0) * Rot(0, 0, rot_deg) * part
@@ -684,17 +686,19 @@ def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.
 
 def build_10_base_foot(fx: float = 0.0, fy: float = 0.0):
     """
-    Part 10: Corner Stand-Off Foot (print 4x identical!). Bolts under the 4 corners of
-    the unified baseplate, lifting it 14 mm above the desk (Z = -19 mm) so both the
-    AS5600 cradles (Z = -12 mm) and the Stepper Anti-Vibration Cradle (Z = -16.5 mm)
-    clear the desk cleanly.
+    Part 10: Hand-Buildable Corner Foot with SIDE-INSERT M3 HEX NUT SLOT (print 4x!).
+    Slide an M3 hex nut straight into the visible side slot (6 mm below top) with your
+    fingers, then drop a short M3x12 or M3x16 screw from the top of the baseplate!
+    No 30 mm long bolts, no blind bottom nut fumbling!
     Print orientation: flat bottom on bed. ZERO supports!
     """
     z_top = -BASE_THICK
     foot = Pos(0, 0, z_top - FOOT_H / 2.0) * Cylinder(8.0, FOOT_H)
-    # Through hole for M3x16/25 bolt + captive M3 hex nut pocket near top
-    foot -= Pos(0, 0, z_top - FOOT_H / 2.0) * Cylinder(M3_HOLE_D / 2.0, FOOT_H + 2.0)
-    foot -= Pos(0, 0, z_top - FOOT_H) * hex_prism(M3_NUT_AF, 4.0)
+    # M3 screw bore from top down 14 mm (plenty of clearance past side nut slot for M3x12 or M3x16!)
+    foot -= Pos(0, 0, z_top - 7.0) * Cylinder(M3_HOLE_D / 2.0, 15.0)
+    # VISIBLE SIDE-INSERT M3 HEX NUT SLOT (5.8 mm wide x 2.9 mm tall, 6 mm below top face!)
+    # Slide the M3 hex nut straight in horizontally from the side -> nut cannot spin while tightening!
+    foot -= Pos(2.5, 0, z_top - 7.5) * Box(12.0, M3_NUT_AF + 0.1, 2.9)
     return Pos(fx, fy, 0.0) * foot
 
 
