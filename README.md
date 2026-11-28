@@ -23,11 +23,13 @@ A compact, modular **"LEGO-style" 3D-printable mini-spectrometer** designed for 
 ├── prism_rig_design_report.html  # Interactive 2D optics simulator + design report
 ├── refractive index and.pdf      # Practical handbook reference (Experiments 17 & 18)
 └── cad/
-    ├── build_spectrometer.py     # Parametric build123d CAD generator (all 11 parts)
+    ├── build_spectrometer.py     # Parametric build123d CAD generator (all 12 parts)
+    ├── build_topopt.py           # 2D Q4 SIMP FEA topology optimization generator (cad/stl_topopt/)
     ├── generate_viewer.py        # Packs build123d meshes into spectrometer_3d_viewer.html
     ├── assembly_meshes.json      # Generated Three.js mesh bundle
-    ├── stl/                      # 11 watertight, flat-printable STL files (Anet A8 / Ender-6)
-    └── step/                     # 11 editable STEP CAD files
+    ├── stl/                      # 12 standard watertight, flat-printable STL files (Anet A8 / Ender-6)
+    ├── stl_topopt/               # 12 SIMP topology-optimized lightweight STL files (faster print, drop-in compatible)
+    └── step/                     # 12 editable STEP CAD files
 ```
 
 ---

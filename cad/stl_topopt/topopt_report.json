@@ -1,0 +1,149 @@
+{
+  "total_orig_cm3": 223.7,
+  "total_topopt_cm3": 192.6,
+  "saved_pct": 13.9,
+  "parts": [
+    {
+      "id": "01_unified_baseplate",
+      "label": "Unified Baseplate (TopOpt)",
+      "qty": 1,
+      "optimized": true,
+      "orig_cm3": 100.45,
+      "topopt_cm3": 79.22,
+      "saved_pct": 21.1,
+      "watertight": true,
+      "components": 1,
+      "voids": 4,
+      "compliance_ratio": 0.31
+    },
+    {
+      "id": "02_prism_table_gear",
+      "label": "Geared Prism Table (TopOpt)",
+      "qty": 1,
+      "optimized": true,
+      "orig_cm3": 36.8,
+      "topopt_cm3": 31.86,
+      "saved_pct": 13.4,
+      "watertight": true,
+      "components": 1,
+      "voids": 7,
+      "compliance_ratio": 0.44
+    },
+    {
+      "id": "05_manual_detector_arm",
+      "label": "Manual Detector Arm (TopOpt)",
+      "qty": 1,
+      "optimized": true,
+      "orig_cm3": 16.83,
+      "topopt_cm3": 15.59,
+      "saved_pct": 7.4,
+      "watertight": true,
+      "components": 1,
+      "voids": 4,
+      "compliance_ratio": 0.82
+    },
+    {
+      "id": "06_arm_slit_head",
+      "label": "Arm Slit Head (Truss Stem)",
+      "qty": 1,
+      "optimized": true,
+      "orig_cm3": 10.36,
+      "topopt_cm3": 8.89,
+      "saved_pct": 14.2,
+      "watertight": true,
+      "components": 1,
+      "voids": 2,
+      "compliance_ratio": 1.0
+    },
+    {
+      "id": "07_laser_mount_block",
+      "label": "Laser Mount (Truss Pillar)",
+      "qty": 1,
+      "optimized": true,
+      "orig_cm3": 14.27,
+      "topopt_cm3": 12.1,
+      "saved_pct": 15.2,
+      "watertight": true,
+      "components": 1,
+      "voids": 2,
+      "compliance_ratio": 1.0
+    },
+    {
+      "id": "02b_center_shaft_pin",
+      "label": "02b_center_shaft_pin",
+      "qty": 1,
+      "optimized": false,
+      "orig_cm3": 1.25,
+      "topopt_cm3": 1.25,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "03_sensor_r_diffuser_box",
+      "label": "03_sensor_r_diffuser_box",
+      "qty": 1,
+      "optimized": false,
+      "orig_cm3": 3.96,
+      "topopt_cm3": 3.96,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "04_stepper_pinion",
+      "label": "04_stepper_pinion",
+      "qty": 1,
+      "optimized": false,
+      "orig_cm3": 5.71,
+      "topopt_cm3": 5.71,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "08_arm_encoder_pinion",
+      "label": "08_arm_encoder_pinion",
+      "qty": 1,
+      "optimized": false,
+      "orig_cm3": 2.82,
+      "topopt_cm3": 2.82,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "09_as5600_cradle",
+      "label": "09_as5600_cradle",
+      "qty": 2,
+      "optimized": false,
+      "orig_cm3": 3.44,
+      "topopt_cm3": 3.44,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "10_base_foot",
+      "label": "10_base_foot",
+      "qty": 4,
+      "optimized": false,
+      "orig_cm3": 4.72,
+      "topopt_cm3": 4.72,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    },
+    {
+      "id": "11_stepper_under_cradle",
+      "label": "11_stepper_under_cradle",
+      "qty": 1,
+      "optimized": false,
+      "orig_cm3": 5.43,
+      "topopt_cm3": 5.43,
+      "saved_pct": 0.0,
+      "watertight": true,
+      "components": 1
+    }
+  ]
+}
