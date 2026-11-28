@@ -1,0 +1,14 @@
+# Python virtual environment & caches
+.venv_cad/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local agent skill clones (third-party repos)
+.agents/
+
+# Temporary CAD / OS files
+cad/_tmp_mesh.stl
+.DS_Store
+Thumbs.db

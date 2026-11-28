@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Prism Optical Rig — Experiments 17 &amp; 18 Design Report</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #141820;
+      --surface-2: #1b212c;
+      --border: #2a3242;
+      --fg: #eef2f7;
+      --muted: #98a4b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --chart1: #3b82f6;
+      --chart2: #f59e0b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --laser: #ff3b3b;
+      --glass-fill: rgba(56, 189, 248, 0.14);
+      --glass-stroke: rgba(125, 211, 252, 0.88);
+      --plate-fill: rgba(161, 161, 170, 0.08);
+      --plate-stroke: rgba(161, 161, 170, 0.38);
+      --tir-zone: rgba(245, 158, 11, 0.12);
+      --code-bg: #0f131a;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f0f4f9;
+      --border: #d8e0eb;
+      --fg: #111827;
+      --muted: #556275;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --chart1: #2563eb;
+      --chart2: #d97706;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --laser: #dc2626;
+      --glass-fill: rgba(56, 189, 248, 0.18);
+      --glass-stroke: rgba(14, 116, 144, 0.9);
+      --plate-fill: rgba(100, 116, 139, 0.08);
+      --plate-stroke: rgba(100, 116, 139, 0.45);
+      --tir-zone: rgba(217, 119, 6, 0.10);
+      --code-bg: #eef2f7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 680px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      font-size: 12.5px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.btn-primary:hover { opacity: 0.92; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .segmented button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-weight: 600;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 {
+      margin: 16px 0 6px;
+      font-size: 15.5px;
+      color: var(--fg);
+    }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    strong { color: var(--fg); }
+    .muted { color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Simulator Layout */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sim-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sim-sliders {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .slider-group.narrow { flex: 0 1 240px; min-width: 190px; }
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 780px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+    .canvas-box {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+    #rigCanvas { height: 340px; }
+    #exp18Canvas, #exp17Canvas { height: 164px; cursor: ew-resize; }
+    .plots-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .rig-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    @media (max-width: 720px) {
+      .telemetry { grid-template-columns: repeat(2, 1fr); }
+    }
+    .metric { display: flex; flex-direction: column; gap: 2px; }
+    .metric .lbl { color: var(--muted); font-size: 11.5px; }
+    .metric .val { font-weight: 600; font-size: 13.5px; }
+
+    /* Tables & Callouts */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .callout {
+      background: var(--surface-2);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      margin: 12px 0;
+      font-size: 13.8px;
+    }
+    .callout.warn { border-left-color: var(--warning); }
+    .callout.ok { border-left-color: var(--success); }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 720px) {
+      .formula-grid { grid-template-columns: 1fr; }
+    }
+    .formula-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 15px;
+    }
+    .formula-box .title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .math-eq {
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      font-size: 17px;
+      padding: 6px 0;
+      color: var(--fg);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .sub-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px 15px;
+    }
+    .sub-card h3 { margin-top: 0; }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .pill.ok { color: var(--success); border-color: var(--success); }
+    .pill.warn { color: var(--warning); border-color: var(--warning); }
+    .pill.err { color: var(--error); border-color: var(--error); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      body { background: #ffffff; color: #111827; font-size: 11.5pt; }
+      .header-actions, .sim-toolbar, .sim-sliders { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #cbd5e1; box-shadow: none; }
+      .container { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="kicker">PH 3039 · Automated Optics Rig Design Report</div>
+        <h1>Combined Prism Rig for Experiments 17 &amp; 18</h1>
+        <p class="subtitle">
+          A compact circular benchtop apparatus that automates <strong>Minimum Deviation (Exp 17)</strong> and
+          <strong>Critical Angle Refractive Index (Exp 18)</strong> on one equilateral glass prism, yielding two
+          independent cross-checked measurements of <em>n</em> at the same laser wavelength.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="btnTheme" type="button">☀ Light Mode</button>
+        <button class="btn-primary" type="button" onclick="window.print()">⎙ Print / Save PDF</button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE SIMULATOR -->
+    <section class="card">
+      <h2>Interactive Ray-Tracing &amp; Sensor Simulator</h2>
+      <p class="muted" style="font-size: 13.5px; margin-bottom: 12px;">
+        Drag the incidence angle slider (or scrub directly on either plot) to inspect the normal zero lock
+        (<code>i = 0°</code>), total internal reflection transition (<code>i<sub>c</sub></code>), and minimum deviation
+        (<code>i<sub>m</sub>, D</code>). Toggle between the full combined rig and the simpler Exp 18-only build.
+      </p>
+
+      <div class="sim-toolbar">
+        <div class="segmented">
+          <button id="modeCombined" type="button" class="active">Combined (Exp 17 + 18)</button>
+          <button id="modeExp18" type="button">Exp 18 Only (T + R)</button>
+        </div>
+        <div class="sim-presets">
+          <button id="btnZero" type="button">i = 0° (Normal Zero)</button>
+          <button id="btnCrit" type="button">i<sub>c</sub> (Critical Angle)</button>
+          <button id="btnMinDev" type="button">i<sub>m</sub> (Min Deviation)</button>
+          <button id="btnSweep" type="button" class="btn-primary">▶ Sweep</button>
+        </div>
+      </div>
+
+      <div class="sim-sliders">
+        <label class="slider-group">
+          <span class="muted">Incidence <strong>i</strong></span>
+          <input id="sliderI" type="range" min="0" max="75" step="0.1" value="48.6" />
+          <span id="valI" class="mono" style="width: 48px; text-align: right; font-weight: 600;">48.6°</span>
+        </label>
+        <label class="slider-group narrow">
+          <span class="muted">Prism Glass <strong>n</strong></span>
+          <input id="sliderN" type="range" min="1.35" max="1.75" step="0.01" value="1.50" />
+          <span id="valN" class="mono" style="width: 40px; text-align: right; font-weight: 600;">1.50</span>
+        </label>
+      </div>
+
+      <div class="sim-grid">
+        <div class="canvas-box">
+          <canvas id="rigCanvas"></canvas>
+          <div id="statusBadge" class="badge">Minimum Deviation</div>
+          <div class="rig-legend">
+            <span>Fixed: Laser + Normal Finder</span>
+            <span id="rotLegend">Rotating: Plate + Sensor R · Detector Arm</span>
+          </div>
+        </div>
+        <div class="plots-col">
+          <div class="canvas-box">
+            <canvas id="exp18Canvas"></canvas>
+          </div>
+          <div class="canvas-box">
+            <canvas id="exp17Canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="metric">
+          <span class="lbl">Exit face r₂ / Critical c</span>
+          <span id="outR2" class="val mono">—</span>
+        </div>
+        <div class="metric">
+          <span class="lbl">Deviation d</span>
+          <span id="outDev" class="val mono">—</span>
+        </div>
+        <div class="metric">
+          <span class="lbl">Sensor R (Base)</span>
+          <span id="outR" class="val mono">—</span>
+        </div>
+        <div class="metric">
+          <span class="lbl" id="outTLabel">Arm PD Signal</span>
+          <span id="outT" class="val mono">—</span>
+        </div>
+        <div class="metric">
+          <span class="lbl">Dual n Cross-Check</span>
+          <span id="outNCheck" class="val mono" style="color: var(--success);">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SYSTEM ARCHITECTURE -->
+    <section class="card">
+      <h2>1. System Architecture: What Turns &amp; What Stays Fixed</h2>
+      <p>
+        The design splits the optics into three clear mechanical layers centered on one vertical axis, keeping the
+        entire instrument compact (~18–20 cm diameter) without needing a long optical bench:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Motion</th>
+            <th>Exp 17 (Minimum Deviation)</th>
+            <th>Exp 18 (Critical Angle)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fixed Laser Diode</strong></td>
+            <td>Stationary</td>
+            <td>Provides stable horizontal reference ray (<code>d = 0°</code> when prism removed)</td>
+            <td>Provides narrow collimated incident ray</td>
+          </tr>
+          <tr>
+            <td><strong>Normal-Finder Photodiode</strong></td>
+            <td>Stationary (beside laser)</td>
+            <td>Detects direct back-reflection to auto-zero <code>i = 0°</code></td>
+            <td>Detects direct back-reflection to auto-zero <code>i = 0°</code></td>
+          </tr>
+          <tr>
+            <td><strong>3D-Printed Prism Table + Motor 1 + AS5600</strong></td>
+            <td>Rotates (sweeps <code>i</code>)</td>
+            <td>Steps prism across <code>30°–70°</code> (dense points near <code>i<sub>m</sub></code>)</td>
+            <td>Sweeps finely across <code>15°–45°</code> to pinpoint <code>i<sub>c</sub></code></td>
+          </tr>
+          <tr>
+            <td><strong>Sensor R (Large-area solar cell / parallel BPW34)</strong></td>
+            <td>Mounted <em>on</em> rotating plate beside prism base</td>
+            <td>Passive (reads only weak partial Fresnel reflection)</td>
+            <td><strong>Main signal:</strong> jumps sharply to plateau at TIR (<code>i ≤ i<sub>c</sub></code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Detector Arm (1 mm slit + photodiode)</strong></td>
+            <td>Pivots coaxially around table center (Motor 2 or hand-guided)</td>
+            <td><strong>Main signal:</strong> locates exact exit beam direction <code>d</code></td>
+            <td>Optional: confirms transmitted beam fades to zero at <code>i<sub>c</sub></code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 3: WHY WE BUILT IT THIS WAY -->
+    <section class="card">
+      <h2>2. Design Discussion: Why We Built It Like This</h2>
+
+      <h3>A. Why Sensor R sits ON the rotating plate (instead of off-plate)</h3>
+      <p>
+        A stationary off-plate detector cannot catch the internally reflected beam for Exp 18 because as the prism
+        table turns by <code>i</code>, the beam leaving the prism base swings in world coordinates at angle
+        <code>−60° − 2i</code>. Mounting <strong>Sensor R directly on the 3D-printed plate</strong> right next to the
+        base solves this cleanly: Exp 18 only cares <em>how bright</em> the reflected beam is at each angle, not
+        where it travels afterward. Using a wide-area sensor (2–5 cm mini solar cell or 2–3 BPW34 photodiodes in
+        parallel) covers the few-millimetre lateral slide of the exit point along the base across the whole sweep.
+      </p>
+
+      <div class="callout warn">
+        <strong>Critical Optical Detail — Keep a 1–3 mm Air Gap:</strong> Never glue, press, or wet Sensor R
+        against the glass prism. Total internal reflection requires a glass–air interface; if the gap shrinks to an
+        optical wavelength or is filled with adhesive/water, light tunnels across (frustrated TIR) and shifts the
+        measured critical angle. Printing a prism pocket and sensor slot into one 3D-printed plate guarantees a fixed,
+        repeatable air gap and eliminates manual alignment every lab session.
+      </div>
+
+      <h3>B. Why we dropped Sensor T in the combined rig</h3>
+      <p>
+        In an Exp 18-only build, mounting a second plate sensor (<strong>Sensor T</strong>) beside the exit face gives
+        a nice crossover curve with Sensor R. However, in the combined rig, Sensor T would physically block the exit
+        beam needed by Exp 17. Dropping Sensor T and leaving <strong>Sensor R permanently beside the base</strong>
+        allows both experiments to run seamlessly in one sweep without swapping hardware—in fact, the two phenomena
+        connect directly: for <code>n = 1.50</code>, the transmitted exit beam vanishes below <code>i<sub>c</sub> ≈ 27.9°</code>,
+        which is why the lab handbook's Exp 17 table starts at <code>30°</code>.
+      </p>
+
+      <h3>C. Why a pivoting detector arm beat the other alternatives we evaluated</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Alternative Considered</th>
+            <th>Why It Was Rejected / Trade-off</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Straight rail mounted right beside exit face AC on the plate</strong> <span class="pill err">Physics Trap</span></td>
+            <td>
+              A single sensor reading at gap <code>g</code> gives <code>u = u<sub>exit</sub>(n, i) + g·tan(e)</code>—mixing
+              two unknowns (where the ray leaves the glass and its tilt angle <code>e</code>), so <code>e</code> cannot
+              be solved without already knowing <code>n</code>. At <code>g = 5–6 mm</code>, angular sensitivity is only
+              <code>~0.2 mm/°</code> (finer than the laser spot width); pushing the straight rail farther out causes
+              grazing rays near <code>i = 30°</code> (<code>e ≈ 77°</code>) to miss the end of the rail.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Flat screen + webcam or external linear rail (L = 15–20 cm)</strong> <span class="pill warn">Larger Footprint</span></td>
+            <td>
+              Avoids coaxial mechanics and visually demonstrates dot turnaround at <code>D</code>, but expands the
+              benchtop footprint significantly (~25–30 cm long) and requires either a laptop/camera or a long external
+              rail offset from <code>x = 0</code>.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Curved sliding groove around outer rim</strong> <span class="pill warn">Harder to 3D Print</span></td>
+            <td>
+              Preserves the compact circular footprint, but FDM 3D-printed curved tracks tend to bind, stick, or wobble
+              under typical ~0.2 mm print tolerances.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Pivoting Detector Arm (Chosen Design)</strong> <span class="pill ok">Best Balance</span></td>
+            <td>
+              Keeps the entire rig inside one compact circular footprint, prints flat as a rigid arm with a single
+              smooth pivot joint, catches exit rays cleanly across the full <code>0°–65°</code> range without clipping,
+              and directly mirrors a spectrometer telescope.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>D. Practical ways to build the Detector Arm (Motorized vs. Hand-Guided)</h3>
+      <div class="two-col">
+        <div class="sub-card">
+          <h3>Option 1: Under-Table Collar + Side Gear / Belt</h3>
+          <p>
+            Print a stationary cylindrical collar around Motor 1's shaft on the baseplate. The prism table spins on the
+            shaft <em>inside</em> the collar; the detector arm loops around the <em>outside</em> of the collar, runs
+            underneath the table, and steps up outside the plate edge to laser height.
+          </p>
+          <ul>
+            <li><strong>Motorized (2nd stepper):</strong> Belt-driven on a ring bearing (lazy susan); count stepper steps
+              and re-zero on the straight-through beam each session, or mount a second AS5600 on the pulley.</li>
+            <li><strong>Hand-guided (no 2nd motor):</strong> Put a 75° printed gear sector on the arm collar driving a
+              small pinion on an off-center AS5600 (3:1 or 4:1 ratio multiplies resolution!). Leaves the top completely
+              open for inserting/removing the prism.</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h3>Option 2: Overhead C-Bridge Pivot (Zero Gears)</h3>
+          <p>
+            Print a stationary C-shaped post rising from the unused back quadrant of the baseplate (away from the laser
+            at <code>180°</code> and exit rays at <code>0°–65°</code>) to hold a single pivot pin directly above the
+            prism center (~6 cm clearance).
+          </p>
+          <ul>
+            <li>The arm hangs from the top pin and drops down outside the table edge to laser height.</li>
+            <li>Glue the second AS5600 magnet straight onto the top of the pivot pin for direct 1:1 coaxial angle
+              reading with zero gears, zero backlash, and zero conflict with Motor 1 underneath.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PHYSICS & FORMULAS -->
+    <section class="card">
+      <h2>3. Physics Equations &amp; Independent Cross-Check</h2>
+      <p>
+        One of the strongest experimental advantages of this rig is that it yields <strong>two independent values of
+        the refractive index <em>n</em></strong> for the exact same glass prism and laser wavelength. Agreement within
+        experimental uncertainty validates both the mechanics and the angle calibration.
+      </p>
+
+      <div class="formula-grid">
+        <div class="formula-box">
+          <div class="title">Experiment 18 · Critical Angle Method</div>
+          <div class="math-eq">
+            n<sub>crit</sub> = &radic;[ 1 + ((sin i<sub>c</sub> + cos A) / sin A)&sup2; ]
+          </div>
+          <p class="muted" style="font-size: 12.5px; margin: 4px 0 0;">
+            In the manual handbook method, pin <em>O</em> touches face <em>AB</em> (no entry refraction), giving
+            &ang;OSR = 2<em>c</em> and <em>n</em> = 1 / sin <em>c</em>. In the laser rig, the beam refracts at face
+            <em>AB</em> first (<em>r</em><sub>1</sub> + <em>c</em> = <em>A</em> = 60°), yielding the exact closed-form
+            equation above from the measured critical incidence angle <em>i<sub>c</sub></em>.
+          </p>
+        </div>
+        <div class="formula-box">
+          <div class="title">Experiment 17 · Minimum Deviation Method</div>
+          <div class="math-eq">
+            n<sub>min dev</sub> = sin((A + D) / 2) / sin(A / 2)
+          </div>
+          <p class="muted" style="font-size: 12.5px; margin: 4px 0 0;">
+            Deviation obeys <em>d</em> = <em>i</em> + <em>e</em> &minus; <em>A</em> and reaches its minimum <em>D</em>
+            when the ray travels parallel to the prism base (<em>r</em><sub>1</sub> = <em>r</em><sub>2</sub> = 30°,
+            <em>i<sub>m</sub></em> = <em>e</em>). For <em>n</em> = 1.50 and <em>A</em> = 60°,
+            <em>i<sub>c</sub></em> = 27.92°, <em>i<sub>m</sub></em> = 48.59°, and <em>D</em> = 37.18°.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CALIBRATION & PRACTICAL ENGINEERING NOTES -->
+    <section class="card">
+      <h2>4. Calibration, Accuracy &amp; Practical Build Notes</h2>
+      <ol>
+        <li>
+          <strong>Session Zeroing (No Permanent Mechanical Alignment Needed):</strong>
+          Remove the prism and sweep the arm across the straight-through laser beam to record <code>d = 0°</code>.
+          Place the prism into its 3D-printed pocket and rotate Motor 1 until the back-reflection peaks on the fixed
+          normal-finder photodiode to record <code>i = 0°</code>. Both zeros are referenced directly to the laser beam
+          every session.
+        </li>
+        <li>
+          <strong>Centring Rule:</strong>
+          Incidence angle <code>i</code> depends only on plate rotation, not exact lateral placement. Aligning the
+          midpoint of entry face <code>AB</code> near the rotation axis keeps the laser cleanly on face <code>AB</code>
+          across the entire <code>0°–75°</code> sweep without clipping vertex <code>B</code>.
+        </li>
+        <li>
+          <strong>Correcting Arm Parallax (~1.5°–2.5°):</strong>
+          Because the exit ray leaves face <code>AC</code> slightly offset from the rotation shaft, a bare 1 mm slit at
+          <code>R ≈ 15 cm</code> without a lens sees a ~1.5°–2.5° parallax offset relative to the true ray angle
+          <code>d</code>. Eliminate it either by placing a small convex lens in front of the slit/photodiode (focused
+          at infinity, like a spectrometer telescope) or by applying the known prism-offset geometry correction in
+          Arduino code.
+        </li>
+        <li>
+          <strong>Dual AS5600 Wiring &amp; Peak Fitting:</strong>
+          The AS5600 has a fixed I2C address (<code>0x36</code>). Wire the prism-table AS5600 over I2C (full 12-bit
+          resolution for Exp 18, where table angle dominates accuracy) and read the arm AS5600 via its analog
+          <code>OUT</code> pin or a <code>TCA9548A</code> I2C multiplexer. Fit the weighted centroid of photodiode
+          readings across the 1 mm slit peak to resolve beam center well below the 0.4° slit width.
+        </li>
+        <li>
+          <strong>Stray Light &amp; Wiring Hygiene:</strong>
+          Pulse the laser (subtracting ambient light while off) and add small black printed hoods/tape around Sensor R
+          to reject internal glass reflections. Because the table sweeps less than 90° (never continuously spinning),
+          slack flexible wire is sufficient—no slip ring needed. Add an end-stop switch on the arm for safety.
+        </li>
+      </ol>
+
+      <div class="callout ok">
+        <strong>Recommended 2-Stage Build Order:</strong> Build and calibrate the <strong>Exp 18 table first</strong>
+        (Motor 1, AS5600, laser, normal-finder PD, and plate-mounted Sensor R) to prove angle calibration and measure
+        <code>n<sub>crit</sub></code>. Once working, add the <strong>Exp 17 detector arm</strong> and verify that
+        <code>n<sub>min dev</sub></code> matches <code>n<sub>crit</sub></code> within uncertainty.
+      </div>
+    </section>
+
+    <footer>
+      Self-contained interactive report · PH 3039 Experiments 17 &amp; 18 Prism Rig · Opens offline in any modern browser.
+    </footer>
+  </div>
+
+  <script>
+    const DEG = Math.PI / 180;
+    const RAD = 180 / Math.PI;
+    const APEX_DEG = 60;
+    const HANDBOOK_ANGLES = [30, 40, 45, 50, 55, 60, 70];
+
+    const state = {
+      mode: 'combined',
+      iDeg: 48.6,
+      n: 1.50,
+      sweeping: false,
+      lastTime: 0,
+    };
+
+    const el = {
+      btnTheme: document.getElementById('btnTheme'),
+      modeCombined: document.getElementById('modeCombined'),
+      modeExp18: document.getElementById('modeExp18'),
+      btnZero: document.getElementById('btnZero'),
+      btnCrit: document.getElementById('btnCrit'),
+      btnMinDev: document.getElementById('btnMinDev'),
+      btnSweep: document.getElementById('btnSweep'),
+      sliderI: document.getElementById('sliderI'),
+      sliderN: document.getElementById('sliderN'),
+      valI: document.getElementById('valI'),
+      valN: document.getElementById('valN'),
+      statusBadge: document.getElementById('statusBadge'),
+      rotLegend: document.getElementById('rotLegend'),
+      outR2: document.getElementById('outR2'),
+      outDev: document.getElementById('outDev'),
+      outR: document.getElementById('outR'),
+      outTLabel: document.getElementById('outTLabel'),
+      outT: document.getElementById('outT'),
+      outNCheck: document.getElementById('outNCheck'),
+      rigCanvas: document.getElementById('rigCanvas'),
+      exp18Canvas: document.getElementById('exp18Canvas'),
+      exp17Canvas: document.getElementById('exp17Canvas'),
+    };
+
+    function fresnelReflectance(n1, n2, thetaI) {
+      const sinT = (n1 / n2) * Math.sin(thetaI);
+      if (sinT >= 1) return 1;
+      const cosI = Math.cos(thetaI);
+      const cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT));
+      const rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+      const rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+      return 0.5 * (rs * rs + rp * rp);
+    }
+
+    function computePrismConstants(n) {
+      const cRad = Math.asin(1 / n);
+      const cDeg = cRad * RAD;
+      const sinIc = n * Math.sin((APEX_DEG * DEG) - cRad);
+      const icDeg = sinIc <= 1 ? Math.asin(sinIc) * RAD : 90;
+      const imDeg = Math.asin(n * Math.sin((APEX_DEG / 2) * DEG)) * RAD;
+      const minDevDeg = 2 * imDeg - APEX_DEG;
+      const nFromCrit = Math.sqrt(1 + Math.pow((Math.sin(icDeg * DEG) + Math.cos(APEX_DEG * DEG)) / Math.sin(APEX_DEG * DEG), 2));
+      const nFromMinD = Math.sin(((APEX_DEG + minDevDeg) / 2) * DEG) / Math.sin((APEX_DEG / 2) * DEG);
+      return { cDeg, icDeg, imDeg, minDevDeg, nFromCrit, nFromMinD };
+    }
+
+    function traceRay(iDeg, n) {
+      const iRad = iDeg * DEG;
+      const r1Rad = Math.asin(Math.sin(iRad) / n);
+      const r1Deg = r1Rad * RAD;
+      const r2Deg = APEX_DEG - r1Deg;
+      const r2Rad = r2Deg * DEG;
+      const cDeg = Math.asin(1 / n) * RAD;
+      const T1 = 1 - fresnelReflectance(1, n, iRad);
+      const sinE = n * Math.sin(r2Rad);
+      const isTIR = sinE >= 1 - 1e-9;
+
+      let eDeg = null, devDeg = null, R2 = 1, T2 = 0;
+      if (!isTIR) {
+        eDeg = Math.asin(sinE) * RAD;
+        devDeg = iDeg + eDeg - APEX_DEG;
+        R2 = fresnelReflectance(n, 1, r2Rad);
+        T2 = 1 - R2;
+      }
+      const T3 = 1 - fresnelReflectance(n, 1, r1Rad);
+      return {
+        iDeg, iRad, r1Deg, r1Rad, r2Deg, r2Rad, cDeg, isTIR, eDeg, devDeg,
+        intensityT: iDeg < 0.3 ? 0 : T1 * T2,
+        intensityR: iDeg < 0.3 ? 0 : T1 * R2 * T3,
+      };
+    }
+
+    function getColors() {
+      const s = getComputedStyle(document.documentElement);
+      const v = (k) => s.getPropertyValue(k).trim();
+      return {
+        fg: v('--fg'), muted: v('--muted'), border: v('--border'), bg: v('--surface'),
+        primary: v('--primary'), chart1: v('--chart1'), chart2: v('--chart2'),
+        success: v('--success'), warning: v('--warning'), laser: v('--laser'),
+        glassFill: v('--glass-fill'), glassStroke: v('--glass-stroke'),
+        plateFill: v('--plate-fill'), plateStroke: v('--plate-stroke'), tirZone: v('--tir-zone'),
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(10, Math.round(rect.width));
+      const h = Math.max(10, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function localToCanvas(lx, ly, cx, cy, iRad) {
+      const c = Math.cos(iRad), s = Math.sin(iRad);
+      return { x: cx + (lx * c + ly * s), y: cy - (-lx * s + ly * c) };
+    }
+
+    function drawRig() {
+      const { ctx, w, h } = setupCanvas(el.rigCanvas);
+      const col = getColors();
+      ctx.clearRect(0, 0, w, h);
+
+      const ray = traceRay(state.iDeg, state.n);
+      const cx = w * 0.48;
+      const cy = h * 0.47;
+      const scale = Math.min(w, h) / 310;
+      const s = 72 * scale;
+      const plateR = 82 * scale;
+      const armR = 120 * scale;
+      const iRad = ray.iRad;
+
+      if (state.mode === 'combined') {
+        ctx.save();
+        ctx.strokeStyle = col.border;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, armR, -0.15 * Math.PI, 0.58 * Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = col.muted;
+        ctx.globalAlpha = 0.45;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + armR + 18 * scale, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = col.muted;
+        ctx.font = '11px ui-monospace, SFMono-Regular, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('d=0°', cx + armR + 5 * scale, cy - 4 * scale);
+        ctx.restore();
+      }
+
+      // Rotating Plate
+      ctx.save();
+      ctx.fillStyle = col.plateFill;
+      ctx.strokeStyle = col.plateStroke;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, plateR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const dotPos = localToCanvas(plateR * Math.cos(135 * DEG), plateR * Math.sin(135 * DEG), cx, cy, iRad);
+      ctx.fillStyle = col.primary;
+      ctx.beginPath();
+      ctx.arc(dotPos.x, dotPos.y, 4.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const hTri = (Math.sqrt(3) / 2) * s;
+      const A = localToCanvas(0, s / 2, cx, cy, iRad);
+      const B = localToCanvas(0, -s / 2, cx, cy, iRad);
+      const C = localToCanvas(hTri, 0, cx, cy, iRad);
+
+      const gap = 8.5 * scale, sensThick = 7.5 * scale, sensHalfLen = 0.42 * s;
+      function drawPlateSensor(mid, normal, tangent, intensity, label, isBase) {
+        const p1 = localToCanvas(mid.x + normal.x * gap - tangent.x * sensHalfLen, mid.y + normal.y * gap - tangent.y * sensHalfLen, cx, cy, iRad);
+        const p2 = localToCanvas(mid.x + normal.x * gap + tangent.x * sensHalfLen, mid.y + normal.y * gap + tangent.y * sensHalfLen, cx, cy, iRad);
+        const p3 = localToCanvas(mid.x + normal.x * (gap + sensThick) + tangent.x * sensHalfLen, mid.y + normal.y * (gap + sensThick) + tangent.y * sensHalfLen, cx, cy, iRad);
+        const p4 = localToCanvas(mid.x + normal.x * (gap + sensThick) - tangent.x * sensHalfLen, mid.y + normal.y * (gap + sensThick) - tangent.y * sensHalfLen, cx, cy, iRad);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        const glowColor = isBase ? col.chart2 : col.chart1;
+        ctx.fillStyle = col.bg;
+        ctx.fill();
+        ctx.save();
+        ctx.globalAlpha = 0.18 + 0.78 * intensity;
+        ctx.fillStyle = glowColor;
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = intensity > 0.25 ? glowColor : col.muted;
+        ctx.lineWidth = intensity > 0.25 ? 1.8 : 1.2;
+        ctx.stroke();
+
+        const lblPos = localToCanvas(mid.x + normal.x * (gap + sensThick + 13 * scale), mid.y + normal.y * (gap + sensThick + 13 * scale), cx, cy, iRad);
+        ctx.fillStyle = col.fg;
+        ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lblPos.x, lblPos.y);
+        ctx.restore();
+      }
+
+      drawPlateSensor({ x: hTri / 2, y: -s / 4 }, { x: 0.5, y: -Math.sqrt(3) / 2 }, { x: Math.sqrt(3) / 2, y: 0.5 }, ray.intensityR, 'Sensor R', true);
+      if (state.mode === 'exp18') {
+        drawPlateSensor({ x: hTri / 2, y: s / 4 }, { x: 0.5, y: Math.sqrt(3) / 2 }, { x: Math.sqrt(3) / 2, y: -0.5 }, ray.intensityT, 'Sensor T', false);
+      }
+
+      // Prism Body
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y);
+      ctx.closePath();
+      ctx.fillStyle = col.glassFill;
+      ctx.fill();
+      ctx.strokeStyle = col.glassStroke;
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+
+      ctx.strokeStyle = col.muted;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy); ctx.lineTo(cx + 4, cy);
+      ctx.moveTo(cx, cy - 4); ctx.lineTo(cx, cy + 4);
+      ctx.stroke();
+      ctx.restore();
+
+      // Entry face normal
+      const normOut = localToCanvas(-36 * scale, 0, cx, cy, iRad);
+      const normIn = localToCanvas(24 * scale, 0, cx, cy, iRad);
+      ctx.save();
+      ctx.strokeStyle = col.muted;
+      ctx.globalAlpha = 0.55;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(normOut.x, normOut.y); ctx.lineTo(normIn.x, normIn.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Laser + Normal Finder
+      const laserX = Math.max(24, cx - armR - 14 * scale);
+      const laserW = 30 * scale, laserH = 14 * scale;
+      const isZeroAligned = state.iDeg <= 0.8;
+
+      ctx.save();
+      ctx.fillStyle = col.bg;
+      ctx.strokeStyle = col.fg;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(laserX - laserW / 2, cy - laserH / 2, laserW, laserH, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = col.laser;
+      ctx.fillRect(laserX + laserW / 2 - 3, cy - 2.5, 4, 5);
+      ctx.fillStyle = col.muted;
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Laser', laserX, cy + laserH / 2 + 13);
+
+      const nfX = laserX + laserW / 2 + 8 * scale;
+      const nfY = cy - 12 * scale;
+      ctx.fillStyle = isZeroAligned ? col.success : col.bg;
+      ctx.strokeStyle = isZeroAligned ? col.success : col.muted;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(nfX - 4, nfY - 5, 8, 10, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isZeroAligned ? col.success : col.muted;
+      ctx.font = isZeroAligned ? 'bold 10.5px sans-serif' : '10.5px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(isZeroAligned ? 'Normal ✓' : 'Normal PD', laserX - laserW / 2, nfY - 9);
+      ctx.restore();
+
+      // Rays
+      ctx.save();
+      ctx.strokeStyle = col.laser;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(laserX + laserW / 2, cy);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+
+      const reflWorldRad = (180 - 2 * state.iDeg) * DEG;
+      const reflLen = isZeroAligned ? (cx - nfX) : 54 * scale;
+      ctx.strokeStyle = isZeroAligned ? col.success : col.laser;
+      ctx.globalAlpha = isZeroAligned ? 0.9 : 0.35;
+      ctx.lineWidth = isZeroAligned ? 2 : 1.2;
+      ctx.setLineDash(isZeroAligned ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + reflLen * Math.cos(reflWorldRad), cy - reflLen * Math.sin(reflWorldRad));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      if (state.iDeg >= 4) {
+        ctx.strokeStyle = col.primary;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 25 * scale, Math.PI, Math.PI + iRad, false);
+        ctx.stroke();
+      }
+
+      const denomAC = Math.cos(ray.r1Rad) + Math.sqrt(3) * Math.sin(ray.r1Rad);
+      const tAC = hTri / denomAC;
+      const P2_loc = { x: tAC * Math.cos(ray.r1Rad), y: tAC * Math.sin(ray.r1Rad) };
+      const P2 = localToCanvas(P2_loc.x, P2_loc.y, cx, cy, iRad);
+
+      ctx.strokeStyle = col.laser;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy); ctx.lineTo(P2.x, P2.y);
+      ctx.stroke();
+
+      // Reflected ray to Sensor R
+      if (state.iDeg > 0.4) {
+        const reflLocAngle = (-60 - ray.r1Deg) * DEG;
+        const rdx = Math.cos(reflLocAngle), rdy = Math.sin(reflLocAngle);
+        const tBC = (hTri - (P2_loc.x - Math.sqrt(3) * P2_loc.y)) / (rdx - Math.sqrt(3) * rdy);
+        if (tBC > 0) {
+          const P3_loc = { x: P2_loc.x + tBC * rdx, y: P2_loc.y + tBC * rdy };
+          const P3 = localToCanvas(P3_loc.x, P3_loc.y, cx, cy, iRad);
+          const outBaseLocAngle = (-60 - state.iDeg) * DEG;
+          const distToSensor = Math.min((gap + 2 * scale) / Math.cos(iRad), 22 * scale);
+          const P4 = localToCanvas(P3_loc.x + distToSensor * Math.cos(outBaseLocAngle), P3_loc.y + distToSensor * Math.sin(outBaseLocAngle), cx, cy, iRad);
+
+          ctx.strokeStyle = col.laser;
+          ctx.globalAlpha = 0.18 + 0.82 * (ray.isTIR ? 1 : ray.intensityR);
+          ctx.lineWidth = ray.isTIR ? 2.2 : 1.3;
+          if (!ray.isTIR) ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(P2.x, P2.y); ctx.lineTo(P3.x, P3.y); ctx.lineTo(P4.x, P4.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Exit beam & Arm
+      let armAngleCanvas = null;
+      if (!ray.isTIR && state.iDeg > 0.4) {
+        const devRad = ray.devDeg * DEG;
+        const dx = Math.cos(devRad), dy = Math.sin(devRad);
+        let rayEnd;
+        if (state.mode === 'exp18') {
+          const hitDist = Math.min((gap + 2 * scale) / Math.max(0.15, Math.cos(ray.eDeg * DEG)), 24 * scale);
+          rayEnd = { x: P2.x + dx * hitDist, y: P2.y + dy * hitDist };
+        } else {
+          const ox = P2.x - cx, oy = P2.y - cy;
+          const b = ox * dx + oy * dy;
+          const cVal = ox * ox + oy * oy - armR * armR;
+          const tHit = -b + Math.sqrt(Math.max(0, b * b - cVal));
+          rayEnd = { x: P2.x + dx * tHit, y: P2.y + dy * tHit };
+          armAngleCanvas = Math.atan2(rayEnd.y - cy, rayEnd.x - cx);
+        }
+
+        ctx.strokeStyle = col.laser;
+        ctx.globalAlpha = 0.25 + 0.75 * ray.intensityT;
+        ctx.lineWidth = 1.7 + 0.8 * ray.intensityT;
+        ctx.beginPath();
+        ctx.moveTo(P2.x, P2.y); ctx.lineTo(rayEnd.x, rayEnd.y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        if (state.mode === 'combined') {
+          ctx.strokeStyle = col.chart1;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 42 * scale, 0, devRad, false);
+          ctx.stroke();
+
+          const midA = devRad * 0.5;
+          ctx.fillStyle = col.chart1;
+          ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`d=${ray.devDeg.toFixed(1)}°`, cx + 46 * scale * Math.cos(midA), cy + 46 * scale * Math.sin(midA));
+        }
+      }
+
+      if (state.mode === 'combined') {
+        const a = armAngleCanvas !== null ? armAngleCanvas : 56 * DEG;
+        const active = armAngleCanvas !== null;
+        const detX = cx + armR * Math.cos(a);
+        const detY = cy + armR * Math.sin(a);
+
+        ctx.save();
+        ctx.strokeStyle = active ? col.chart1 : col.muted;
+        ctx.globalAlpha = active ? 0.78 : 0.35;
+        ctx.lineWidth = 3.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx + (plateR + 4 * scale) * Math.cos(a), cy + (plateR + 4 * scale) * Math.sin(a));
+        ctx.lineTo(detX, detY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        ctx.translate(detX, detY);
+        ctx.rotate(a);
+        ctx.fillStyle = col.bg;
+        ctx.strokeStyle = active ? col.chart1 : col.muted;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.roundRect(-6 * scale, -10 * scale, 16 * scale, 20 * scale, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        if (active) {
+          ctx.fillStyle = col.chart1;
+          ctx.globalAlpha = 0.25 + 0.7 * ray.intensityT;
+          ctx.fillRect(-2 * scale, -6 * scale, 9 * scale, 12 * scale);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = active ? col.laser : col.muted;
+        ctx.fillRect(-6 * scale, -1.5, 4 * scale, 3);
+        ctx.restore();
+
+        const lblR = armR + 20 * scale;
+        const lx = Math.min(w - 40, Math.max(40, cx + lblR * Math.cos(a)));
+        const ly = Math.min(h - 26, Math.max(20, cy + lblR * Math.sin(a)));
+        ctx.fillStyle = active ? col.chart1 : col.muted;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(active ? 'Arm PD' : 'Arm (TIR)', lx, ly);
+      }
+
+      ctx.restore();
+    }
+
+    function drawExp18Plot() {
+      const { ctx, w, h } = setupCanvas(el.exp18Canvas);
+      const col = getColors();
+      const consts = computePrismConstants(state.n);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 38, r: 12, t: 22, b: 24 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const xOf = (i) => pad.l + (i / 75) * pw;
+      const yOf = (val) => pad.t + (1 - val) * ph;
+
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillStyle = col.fg;
+      ctx.textAlign = 'left';
+      ctx.fillText('Exp 18: Critical Angle', pad.l, 14);
+
+      ctx.font = '10.5px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = col.chart2;
+      ctx.fillText('● R (Base)', w - 70, 14);
+      ctx.fillStyle = col.chart1;
+      ctx.fillText(state.mode === 'exp18' ? '● T (Exit)' : '● Arm', w - 10, 14);
+
+      ctx.fillStyle = col.tirZone;
+      ctx.fillRect(pad.l, pad.t, xOf(Math.min(75, consts.icDeg)) - pad.l, ph);
+
+      ctx.strokeStyle = col.border;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      const xIc = xOf(consts.icDeg);
+      if (consts.icDeg <= 75) {
+        ctx.save();
+        ctx.strokeStyle = col.warning;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xIc, pad.t); ctx.lineTo(xIc, pad.t + ph);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = col.warning;
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.textAlign = consts.icDeg > 55 ? 'right' : 'left';
+        ctx.fillText(`ic=${consts.icDeg.toFixed(1)}°`, xIc + (consts.icDeg > 55 ? -4 : 4), pad.t + 11);
+      }
+
+      function plotCurve(fn, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let k = 0; k <= 180; k++) {
+          const ang = 0.5 + (k / 180) * 74.5;
+          const x = xOf(ang), y = yOf(fn(traceRay(ang, state.n)));
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      plotCurve((r) => r.intensityR, col.chart2);
+      plotCurve((r) => r.intensityT, col.chart1);
+
+      const curX = xOf(state.iDeg);
+      const curRay = traceRay(state.iDeg, state.n);
+      ctx.strokeStyle = col.muted;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.t); ctx.lineTo(curX, pad.t + ph);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if (state.iDeg >= 0.5) {
+        ctx.fillStyle = col.chart2;
+        ctx.beginPath(); ctx.arc(curX, yOf(curRay.intensityR), 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.chart1;
+        ctx.beginPath(); ctx.arc(curX, yOf(curRay.intensityT), 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = col.muted;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      [0, 15, 30, 45, 60, 75].forEach((t) => ctx.fillText(`${t}°`, xOf(t), pad.t + ph + 14));
+      ctx.textAlign = 'right';
+      ctx.fillText('100%', pad.l - 5, pad.t + 6);
+      ctx.fillText('0%', pad.l - 5, pad.t + ph);
+    }
+
+    function drawExp17Plot() {
+      const { ctx, w, h } = setupCanvas(el.exp17Canvas);
+      const col = getColors();
+      const consts = computePrismConstants(state.n);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 38, r: 12, t: 22, b: 24 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const dMinAxis = Math.max(15, Math.floor((consts.minDevDeg - 6) / 5) * 5);
+      const dMaxAxis = Math.min(90, Math.ceil((consts.icDeg + 32) / 5) * 5);
+      const xOf = (i) => pad.l + (i / 75) * pw;
+      const yOf = (d) => pad.t + (1 - (d - dMinAxis) / (dMaxAxis - dMinAxis)) * ph;
+
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillStyle = col.fg;
+      ctx.textAlign = 'left';
+      ctx.fillText('Exp 17: Deviation d vs i', pad.l, 14);
+
+      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = col.success;
+      ctx.fillText(`D=${consts.minDevDeg.toFixed(1)}°`, w - 10, 14);
+
+      const xIc = xOf(Math.min(75, consts.icDeg));
+      ctx.fillStyle = col.tirZone;
+      ctx.fillRect(pad.l, pad.t, xIc - pad.l, ph);
+      if (xIc - pad.l > 44) {
+        ctx.fillStyle = col.warning;
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TIR (no exit)', pad.l + (xIc - pad.l) / 2, pad.t + ph / 2 + 3);
+      }
+
+      ctx.strokeStyle = col.border;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.stroke();
+
+      ctx.strokeStyle = col.chart1;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      for (let k = 0; k <= 180; k++) {
+        const ang = consts.icDeg + 0.05 + (k / 180) * (75 - consts.icDeg);
+        if (ang > 75) break;
+        const r = traceRay(ang, state.n);
+        if (r.devDeg === null) continue;
+        const x = xOf(ang), y = Math.max(pad.t, Math.min(pad.t + ph, yOf(r.devDeg)));
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = col.muted;
+      HANDBOOK_ANGLES.forEach((ang) => {
+        if (ang <= consts.icDeg) return;
+        const r = traceRay(ang, state.n);
+        if (r.devDeg !== null && r.devDeg <= dMaxAxis) {
+          ctx.beginPath(); ctx.arc(xOf(ang), yOf(r.devDeg), 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      if (consts.imDeg <= 75) {
+        const xm = xOf(consts.imDeg), ym = yOf(consts.minDevDeg);
+        ctx.save();
+        ctx.strokeStyle = col.success;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, ym); ctx.lineTo(xm, ym); ctx.lineTo(xm, pad.t + ph);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = col.success;
+        ctx.beginPath(); ctx.arc(xm, ym, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const curX = xOf(state.iDeg);
+      const curRay = traceRay(state.iDeg, state.n);
+      ctx.strokeStyle = col.muted;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.t); ctx.lineTo(curX, pad.t + ph);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if (curRay.devDeg !== null) {
+        const cyDot = Math.max(pad.t, Math.min(pad.t + ph, yOf(curRay.devDeg)));
+        ctx.fillStyle = col.laser;
+        ctx.beginPath(); ctx.arc(curX, cyDot, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = col.muted;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      [0, 15, 30, 45, 60, 75].forEach((t) => ctx.fillText(`${t}°`, xOf(t), pad.t + ph + 14));
+      ctx.textAlign = 'right';
+      ctx.fillText(`${dMaxAxis}°`, pad.l - 5, pad.t + 6);
+      ctx.fillText(`${dMinAxis}°`, pad.l - 5, pad.t + ph);
+    }
+
+    function updateUI() {
+      const consts = computePrismConstants(state.n);
+      const ray = traceRay(state.iDeg, state.n);
+
+      el.valI.textContent = `${state.iDeg.toFixed(1)}°`;
+      el.valN.textContent = state.n.toFixed(2);
+      el.sliderI.value = state.iDeg.toFixed(1);
+
+      el.modeCombined.classList.toggle('active', state.mode === 'combined');
+      el.modeExp18.classList.toggle('active', state.mode === 'exp18');
+      el.rotLegend.textContent = state.mode === 'combined'
+        ? 'Rotating: Plate + Sensor R · Detector Arm'
+        : 'Rotating: Plate + Sensor R + Sensor T';
+      el.outTLabel.textContent = state.mode === 'combined' ? 'Arm PD Signal' : 'Sensor T (Exit)';
+
+      if (state.iDeg <= 0.8) {
+        el.statusBadge.textContent = 'Normal Zero Lock (i = 0°)';
+        el.statusBadge.style.color = 'var(--success)';
+      } else if (Math.abs(state.iDeg - consts.icDeg) < 0.7) {
+        el.statusBadge.textContent = `Critical Transition (i_c = ${consts.icDeg.toFixed(1)}°)`;
+        el.statusBadge.style.color = 'var(--warning)';
+      } else if (ray.isTIR) {
+        el.statusBadge.textContent = 'Total Internal Reflection → Sensor R';
+        el.statusBadge.style.color = 'var(--warning)';
+      } else if (Math.abs(state.iDeg - consts.imDeg) < 0.8) {
+        el.statusBadge.textContent = `Minimum Deviation (D = ${consts.minDevDeg.toFixed(1)}°)`;
+        el.statusBadge.style.color = 'var(--success)';
+      } else {
+        el.statusBadge.textContent = 'Transmitted Exit Beam';
+        el.statusBadge.style.color = 'var(--chart1)';
+      }
+
+      el.outR2.textContent = `${ray.r2Deg.toFixed(1)}° / ${consts.cDeg.toFixed(1)}°`;
+      el.outDev.textContent = ray.devDeg !== null ? `${ray.devDeg.toFixed(1)}°` : 'TIR (none)';
+      el.outR.textContent = `${Math.round(ray.intensityR * 100)}%`;
+      el.outT.textContent = `${Math.round(ray.intensityT * 100)}%`;
+      el.outNCheck.textContent = `${consts.nFromCrit.toFixed(2)} = ${consts.nFromMinD.toFixed(2)}`;
+
+      drawRig();
+      drawExp18Plot();
+      drawExp17Plot();
+    }
+
+    function stopSweep() {
+      state.sweeping = false;
+      el.btnSweep.textContent = '▶ Sweep';
+    }
+
+    el.btnTheme.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      el.btnTheme.textContent = next === 'dark' ? '☀ Light Mode' : '☾ Dark Mode';
+      updateUI();
+    });
+
+    el.modeCombined.addEventListener('click', () => { state.mode = 'combined'; updateUI(); });
+    el.modeExp18.addEventListener('click', () => { state.mode = 'exp18'; updateUI(); });
+    el.sliderI.addEventListener('input', (e) => { stopSweep(); state.iDeg = parseFloat(e.target.value); updateUI(); });
+    el.sliderN.addEventListener('input', (e) => { state.n = parseFloat(e.target.value); updateUI(); });
+    el.btnZero.addEventListener('click', () => { stopSweep(); state.iDeg = 0; updateUI(); });
+    el.btnCrit.addEventListener('click', () => { stopSweep(); state.iDeg = parseFloat(computePrismConstants(state.n).icDeg.toFixed(1)); updateUI(); });
+    el.btnMinDev.addEventListener('click', () => { stopSweep(); state.iDeg = parseFloat(computePrismConstants(state.n).imDeg.toFixed(1)); updateUI(); });
+
+    el.btnSweep.addEventListener('click', () => {
+      if (state.sweeping) {
+        stopSweep();
+      } else {
+        if (state.iDeg >= 74) state.iDeg = 0;
+        state.sweeping = true;
+        state.lastTime = performance.now();
+        el.btnSweep.textContent = '⏸ Pause';
+        requestAnimationFrame(stepSweep);
+      }
+    });
+
+    function stepSweep(now) {
+      if (!state.sweeping) return;
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+      state.iDeg += dt * 11;
+      if (state.iDeg >= 75) { state.iDeg = 75; stopSweep(); }
+      updateUI();
+      if (state.sweeping) requestAnimationFrame(stepSweep);
+    }
+
+    function bindScrub(canvas) {
+      let dragging = false;
+      const scrub = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const frac = (evt.clientX - rect.left - 38) / (rect.width - 50);
+        state.iDeg = Math.max(0, Math.min(75, Math.round(frac * 750) / 10));
+        stopSweep();
+        updateUI();
+      };
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); scrub(e); });
+      canvas.addEventListener('pointermove', (e) => { if (dragging) scrub(e); });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+    }
+    bindScrub(el.exp18Canvas);
+    bindScrub(el.exp17Canvas);
+
+    window.addEventListener('resize', updateUI);
+    updateUI();
+  </script>
+</body>
+</html>
