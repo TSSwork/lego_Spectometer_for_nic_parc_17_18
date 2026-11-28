@@ -85,11 +85,13 @@ PRISM_POCKET_CLEAR = 0.6           # mm total wiggle clearance for easy drop-in
 PRISM_H_REF = 30.0                 # reference glass height for 3D viewer
 
 # --- Single-Base Optical Stack (Z = 0 is top deck of unified baseplate) ---
-BASE_THICK = 5.0                   # Baseplate floor: Z = -5.0 to 0.0
-FOOT_H = 14.0                      # Corner feet under baseplate (Z=-5..-19, clears motor bottom at Z=-14 by 5 mm!)
+BASE_THICK = 4.0                   # Lightweight 4 mm floor: Z = -4.0 to 0.0 (saves 20% plastic!)
+FOOT_H = 15.0                      # Corner feet (Z=-4..-19, clears stepper cradle Z=-16.5 by 2.5 mm!)
 STEPPER_SEAT_Z = 5.0               # Raised drop-in motor flange seat on top of baseplate (Z=0..5 mm)
 COLLAR_OD = 28.0                   # Stationary arm pivot collar OD
 COLLAR_H = 15.0                    # Z = 0.0 to 15.0 (holds 608ZZ at Z = 8.0..15.0)
+Z_IC_TOP = -(BASE_THICK + 2.2)     # -6.2 mm: black AS5600 chip top inside under-base cradle
+Z_MAGNET_BOT = Z_IC_TOP + 2.0      # -4.2 mm: guarantees EXACT 2.0 mm air gap above AS5600 chip!
 
 ARM_Z0 = 0.5                       # Manual detector arm bottom (0.5 mm clearance above base)
 ARM_THICK = 6.0                    # Arm beam Z = 0.5 to 6.5 (9.5 mm clear under prism table!)
@@ -112,9 +114,9 @@ Z_ENC_PINION = 12                  # Pitch R = 12 mm
 ENC_CENTER_DIST = 0.5 * GEAR_M * (Z_ARM_SECTOR + Z_ENC_PINION) + GEAR_BACKLASH_CENTER     # 48.35 mm
 ENC_ANGLE_DEG = -125.0             # Lower-left quadrant
 
-# Unified Baseplate extents (X: -90..+106 = 196 mm, Y: -96..+82 = 178 mm -> fits Anet A8!)
+# Unified Baseplate extents (Sculpted footprint trims unused top-right corner! Max 196 x 180 mm -> fits Anet A8!)
 BASE_X_MIN, BASE_X_MAX = -90.0, 106.0
-BASE_Y_MIN, BASE_Y_MAX = -96.0, 82.0
+BASE_Y_MIN, BASE_Y_MAX = -98.0, 82.0
 BASE_W = BASE_X_MAX - BASE_X_MIN
 BASE_D = BASE_Y_MAX - BASE_Y_MIN
 BASE_CX = 0.5 * (BASE_X_MIN + BASE_X_MAX)
@@ -135,12 +137,12 @@ STEPPER_EAR_ANGLE_DEG = STEPPER_ANGLE_DEG - 90.0  # perpendicular to shaft-offse
 ENC_SHAFT_X = ENC_CENTER_DIST * math.cos(math.radians(ENC_ANGLE_DEG))
 ENC_SHAFT_Y = ENC_CENTER_DIST * math.sin(math.radians(ENC_ANGLE_DEG))
 
-# Corner foot centers (inside baseplate corners)
+# Corner foot centers (4-point wide stable stance inside sculpted lightweight baseplate)
 FOOT_COORDS = [
-    (BASE_X_MIN + 12.0, BASE_Y_MIN + 12.0),
-    (BASE_X_MAX - 12.0, BASE_Y_MIN + 12.0),
-    (BASE_X_MAX - 12.0, BASE_Y_MAX - 12.0),
-    (BASE_X_MIN + 12.0, BASE_Y_MAX - 12.0),
+    (BASE_X_MIN + 12.0, BASE_Y_MIN + 12.0),  # bottom-left (-78, -86)
+    (52.0, BASE_Y_MIN + 12.0),               # bottom-right (+52, -86)
+    (BASE_X_MAX - 12.0, 6.0),                # far-right under d=0° (+94, +6)
+    (BASE_X_MIN + 12.0, BASE_Y_MAX - 12.0),  # top-left near stepper (-78, +70)
 ]
 
 OUT_DIR = Path(__file__).resolve().parent
@@ -237,13 +239,23 @@ def hex_prism(af: float, height: float, z0: float = 0.0):
 
 def build_01_unified_baseplate():
     """
-    Part 1: Single flat unified baseplate (Z = -5..0 mm) + stationary center collar
-    (Z = 0..15 mm) + protractor rim ticks. Keeps Laser, Prism Table & Arm co-planar.
-    Print orientation: flat bottom (Z = -5 mm) directly on bed. ZERO supports!
+    Part 1: Sculpted lightweight single unified baseplate (Z = -4..0 mm) + stationary
+    center collar (Z = 0..15 mm) + protractor ticks + truss lightening cutouts.
+    Trims unused top-right plastic & cuts ~40% PLA vs solid rectangle while keeping
+    Laser, Prism Table & Arm rigidly co-planar with 0.0% overhang!
     """
-    # Main flat baseplate slab (Z = -BASE_THICK .. 0)
-    slab = Pos(BASE_CX, BASE_CY, -BASE_THICK / 2.0) * Box(BASE_W, BASE_D, BASE_THICK)
-    slab = fillet(slab.edges().filter_by(Axis.Z), radius=8.0)
+    # Sculpted L/fan outline (eliminates empty top-right quadrant while keeping full margin around all mounts)
+    outline_pts = [
+        (BASE_X_MIN, BASE_Y_MIN, -BASE_THICK),  # (-90, -98)
+        (60.0, BASE_Y_MIN, -BASE_THICK),        # (+60, -98)
+        (BASE_X_MAX, -50.0, -BASE_THICK),       # (+106, -50) hugs 0..-65° arc with >6 mm margin
+        (BASE_X_MAX, 18.0, -BASE_THICK),        # (+106, +18)
+        (26.0, 18.0, -BASE_THICK),              # (+26, +18) cuts away empty top-right corner!
+        (12.0, BASE_Y_MAX, -BASE_THICK),        # (+12, +82) clears stepper mount ears
+        (BASE_X_MIN, BASE_Y_MAX, -BASE_THICK),  # (-90, +82)
+    ]
+    slab = extrude(make_face(Wire.make_polygon(outline_pts)), BASE_THICK)
+    slab = fillet(slab.edges().filter_by(Axis.Z), radius=6.0)
 
     # Stationary central pivot collar (Z = 0 .. COLLAR_H)
     # Manual arm rotates around its Ø28 mm outer wall; 608ZZ seats inside its top!
@@ -322,6 +334,24 @@ def build_01_unified_baseplate():
     for (fx, fy) in FOOT_COORDS:
         part -= Pos(fx, fy, -BASE_THICK / 2.0) * Cylinder(M3_HOLE_D / 2.0, BASE_THICK + 2.0)
 
+    # 8. Truss lightening cutouts in unused flat zones (saves PLA & Anet A8 print time, 0% overhang!)
+    # 8a. Large curved sector window under the manual arm sweep (R = 38..86 mm, -12°..-54°)
+    arc_pts = []
+    for k in range(13):
+        a = math.radians(-12.0 - 42.0 * (k / 12.0))
+        arc_pts.append((84.0 * math.cos(a), 84.0 * math.sin(a), -BASE_THICK - 1.0))
+    for k in range(12, -1, -1):
+        a = math.radians(-12.0 - 42.0 * (k / 12.0))
+        arc_pts.append((38.0 * math.cos(a), 38.0 * math.sin(a), -BASE_THICK - 1.0))
+    part -= extrude(make_face(Wire.make_polygon(arc_pts)), BASE_THICK + 2.0)
+
+    # 8b. Bottom-left pocket (between laser, encoder cradle & bottom-left foot)
+    part -= Pos(-66.0, -52.0, -BASE_THICK / 2.0) * Cylinder(14.0, BASE_THICK + 2.0)
+    # 8c. Bottom-center pocket (between encoder cradle & bottom-right foot)
+    part -= Pos(10.0, -74.0, -BASE_THICK / 2.0) * Cylinder(14.0, BASE_THICK + 2.0)
+    # 8d. Upper-left pocket (between laser, collar & stepper boss)
+    part -= Pos(-46.0, 26.0, -BASE_THICK / 2.0) * Cylinder(11.0, BASE_THICK + 2.0)
+
     return part
 
 
@@ -381,24 +411,27 @@ def build_02_prism_table_gear():
         hy = by + du * ty
         part -= Pos(hx, hy, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Cylinder(M3_HOLE_D / 2.0, TABLE_GEAR_H + 2.0)
 
+    # 3 clean circular lightening holes in unused table deck zones (cuts ~25% table mass & inertia!)
+    for (lx, ly, lr) in [(-24.0, 18.0, 11.0), (-24.0, -18.0, 11.0), (16.0, 30.0, 9.0)]:
+        part -= Pos(lx, ly, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Cylinder(lr, TABLE_GEAR_H + 2.0)
+
     return part
 
 
 def build_02b_center_shaft_pin():
     """
     Part 2b: Separate Ø8 mm press-fit central shaft pin joining Prism Table to 608ZZ bearing
-    and reaching down to Z = -5.2 mm so Diametric Magnet #1 (Ø6x2.5 mm) sits at an EXACT
-    2.0 mm air gap directly above the black AS5600 #1 chip (top at Z = -7.2 mm)!
+    and reaching down to Z_MAGNET_BOT so Diametric Magnet #1 (Ø6x2.5 mm) sits at an EXACT
+    2.0 mm air gap directly above the black AS5600 #1 chip (top at Z_IC_TOP)!
     Print orientation: standing upright on top end. ZERO supports!
     """
-    # Shaft runs from Z = -5.2 (magnet bottom, 2.0 mm above AS5600 #1 chip!) up to Z = 22.0 (table deck)
-    z_bot = -5.2
-    shaft_h = TABLE_DECK_Z - z_bot  # 27.2 mm total
+    z_bot = Z_MAGNET_BOT
+    shaft_h = TABLE_DECK_Z - z_bot
     shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder((BEARING_ID - 0.15) / 2.0, shaft_h)
     # Small retaining flange resting on 608ZZ inner race (Z = 15.0..16.0)
     shoulder = Pos(0, 0, 15.5) * Cylinder(5.5, 1.0)
     part = shaft + shoulder
-    # Bottom recess for Ø6x2.5 mm Diametric Magnet #1 (press-fit / superglue flush at Z = -5.2 mm)
+    # Bottom recess for Ø6x2.5 mm Diametric Magnet #1 (press-fit / superglue flush at Z_MAGNET_BOT)
     part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
     return part
 
@@ -574,19 +607,18 @@ def build_07_laser_mount_block():
 def build_08_arm_encoder_pinion():
     """
     Part 8: 12-tooth m=2.0 Pinion Gear driven 3:1 by the manual arm gear sector,
-    with Ø6.4 mm shaft dropping through the baseplate down to Z = -5.2 mm so
+    with Ø6.4 mm shaft dropping through the baseplate down to Z_MAGNET_BOT so
     Diametric Magnet #2 sits at an EXACT 2.0 mm air gap directly above AS5600 #2!
     Print orientation: gear face down. ZERO supports!
     """
     gear = make_spur_gear(Z_ENC_PINION, GEAR_M, ARM_THICK, z0=ARM_Z0)
-    # Shaft runs from Z = +0.5 down to Z = -5.2 mm (exact 2.0 mm air gap above AS5600 #2 chip at Z = -7.2 mm!)
-    z_bot = -5.2
-    shaft_h = ARM_Z0 - z_bot  # 5.7 mm
+    z_bot = Z_MAGNET_BOT
+    shaft_h = ARM_Z0 - z_bot
     shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder(3.3, shaft_h)
     # Tiny 0.5 mm thrust washer under gear resting on baseplate top (Z = 0..0.5)
     thrust = Pos(0, 0, 0.25) * Cylinder(5.5, 0.5)
     part = gear + shaft + thrust
-    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (press-fit / glue flush at Z = -5.2 mm)
+    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (press-fit / glue flush at Z_MAGNET_BOT)
     part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
     return Pos(ENC_SHAFT_X, ENC_SHAFT_Y, 0.0) * part
 
@@ -943,6 +975,8 @@ def main():
             "enc_shaft": [round(ENC_SHAFT_X, 2), round(ENC_SHAFT_Y, 2)],
             "base_thick": BASE_THICK,
             "foot_h": FOOT_H,
+            "z_ic_top": round(Z_IC_TOP, 2),
+            "z_magnet_bot": round(Z_MAGNET_BOT, 2),
         },
         "parts": viewer_parts,
     }

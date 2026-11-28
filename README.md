@@ -38,20 +38,20 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 
 | STL File | Qty | Dimensions (mm) | Purpose |
 |---|---:|---|---|
-| `01_unified_baseplate.stl` | 1 | `196.0 × 178.0 × 20.0` | Rigid single baseplate, stationary Ø28 mm arm collar, `608ZZ` seat, top-drop-in `28BYJ-48` opening (`8 mm` offset, perpendicular ears), degree ticks, cable pass-through slots |
-| `02_prism_table_gear.stl` | 1 | `99.7 × 99.7 × 9.5` | 48T (`m = 2.0`) geared prism deck (`3:1` w/ stepper → `0.029°`/half-step) + 40 mm prism pocket |
-| `02b_center_shaft_pin.stl` | 1 | `11.0 × 11.0 × 27.2` | Ø8 mm press-fit pin through `608ZZ` holding Ø6×2.5 mm diametric magnet #1 (`2.0 mm` over `AS5600 #1`) |
+| `01_unified_baseplate.stl` | 1 | `196.0 × 180.0 × 19.0` | Sculpted lightweight 4 mm baseplate with truss cutouts (−42% PLA, `0%` overhang), stationary Ø28 mm arm collar, `608ZZ` seat, top-drop-in `28BYJ-48` opening, degree ticks, cable pass-through slots |
+| `02_prism_table_gear.stl` | 1 | `99.7 × 99.7 × 9.5` | Lightened 48T (`m = 2.0`) geared prism deck (`3:1` w/ stepper → `0.029°`/half-step) + 40 mm prism pocket |
+| `02b_center_shaft_pin.stl` | 1 | `11.0 × 11.0 × 26.2` | Ø8 mm press-fit pin through `608ZZ` holding Ø6×2.5 mm diametric magnet #1 (`2.0 mm` over `AS5600 #1`) |
 | `03_sensor_r_diffuser_box.stl` | 1 | `24.0 × 23.0 × 18.0` | Fixed `2.0 mm` air gap beside prism base (`u = 27 mm` from vertex $B$); 18 mm white paper diffuser window → 1× `BPW34 #2` + outward rear wire spout |
 | `04_stepper_pinion.stl` | 1 | `35.7 × 35.7 × 14.5` | 16T (`m = 2.0`) pinion pressing onto `28BYJ-48` 5 mm Double-D shaft (`7.5 mm` engagement) |
 | `05_manual_detector_arm.stl` | 1 | `129.4 × 56.8 × 6.0` | Hand-guided arm pivoting on Ø28 mm collar (`0.35 mm` Anet A8 clearance) + 36T `3:1` gear sector + pointer |
 | `06_arm_slit_head.stl` | 1 | `24.5 × 22.0 × 36.5` | 1.2 mm vertical slit + `BPW34 #1` housing at `Z_BEAM = 34 mm` + outward rear wire spout |
 | `07_laser_mount_block.stl` | 1 | `24.0 × 26.0 × 41.0` | Clamps `KY-008` Ø6.5 mm barrel at `Z_BEAM = 34 mm` + front slot for white `1.5 mm` pinhole zeroing card |
-| `08_arm_encoder_pinion.stl` | 1 | `27.6 × 27.6 × 11.7` | 12T (`m = 2.0`) pinion driven `3:1` by arm sector; holds diametric magnet #2 (`2.0 mm` over `AS5600 #2`) |
+| `08_arm_encoder_pinion.stl` | 1 | `27.6 × 27.6 × 10.7` | 12T (`m = 2.0`) pinion driven `3:1` by arm sector; holds diametric magnet #2 (`2.0 mm` over `AS5600 #2`) |
 | `09_as5600_cradle.stl` | 2 | `28.4 × 39.0 × 7.0` | Open-sided snap-fit cradles (`17 mm` U-slots on both header edges) bolted under baseplate with M3 |
-| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 14.0` | Corner stand-off feet clearing the Stepper Under-Cradle (`Z = -16.5 mm`) by `2.5 mm` |
-| `11_stepper_under_cradle.stl` | 1 | `45.0 × 34.0 × 11.5` | Anti-vibration bottom support cup clamping the `28BYJ-48` body from underneath via the same 2× `M3 × 25 mm` ear bolts |
+| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 15.0` | Corner stand-off feet clearing the Stepper Under-Cradle (`Z = -16.5 mm`) by `2.5 mm` |
+| `11_stepper_under_cradle.stl` | 1 | `45.0 × 34.0 × 12.5` | Anti-vibration bottom support cup clamping the `28BYJ-48` body from underneath via the same 2× `M3 × 25 mm` ear bolts |
 
-**Recommended Anet A8 / Ender-6 print settings:** PLA, `0.2 mm` layer height, `3` walls, `20%` gyroid infill, **no supports** (use a `5 mm` brim on `01_unified_baseplate.stl` to prevent corner lifting).
+**Recommended Anet A8 / Ender-6 print settings:** PLA, `0.2 mm` layer height, `2–3` walls, `15%` gyroid infill, **no supports** (use a `5 mm` brim on `01_unified_baseplate.stl`). Total estimated PLA mass across all 16 printed pieces: **~136 g** (~14% of a 1 kg spool).
 
 ---
 

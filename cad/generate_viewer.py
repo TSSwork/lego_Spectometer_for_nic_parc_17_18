@@ -487,34 +487,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return mg;
     }
 
-    // Magnet #1 inside bottom of center shaft pin (rotates WITH prismTablePivot at Z = -5.2..-2.7 mm!)
+    const zMagCtr = (M.z_magnet_bot ?? -4.2) + 1.25;
+    const zPcbCtr = -(M.base_thick ?? 4.0) - 4.2;
+    const zChipCtr = (M.z_ic_top ?? -6.2) - 0.6;
+
+    // Magnet #1 inside bottom of center shaft pin (rotates WITH prismTablePivot at exact 2.0 mm above AS5600 #1!)
     const mag1 = makeDiametricMagnet();
-    mag1.position.set(0, 0, -3.95);
+    mag1.position.set(0, 0, zMagCtr);
     hwPrism.add(mag1);
 
-    // Magnet #2 inside bottom of 12T arm encoder pinion (rotates 3:1 WITH armPinionPivot at Z = -5.2..-2.7 mm!)
+    // Magnet #2 inside bottom of 12T arm encoder pinion (rotates 3:1 WITH armPinionPivot at exact 2.0 mm above AS5600 #2!)
     const hwArmPinion = new THREE.Group();
     armPinionPivot.add(hwArmPinion);
     const mag2 = makeDiametricMagnet();
-    mag2.position.set(0, 0, -3.95);
+    mag2.position.set(0, 0, zMagCtr);
     hwArmPinion.add(mag2);
 
-    // Stationary AS5600 #1 (center) and AS5600 #2 (under arm pinion) inside open-sided cradles (IC top at Z = -7.2 mm!)
+    // Stationary AS5600 #1 (center) and AS5600 #2 (under arm pinion) inside open-sided cradles
     [ [0, 0, 0], [M.enc_shaft[0], M.enc_shaft[1], Math.PI / 2] ].forEach(([x, y, rz]) => {
       const grp = new THREE.Group();
       grp.position.set(x, y, 0);
       grp.rotation.z = rz;
-      // 23x23x1.6 mm Purple PCB resting on cradle floor (Z = -10.0 .. -8.4 mm)
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(23, 23, 1.6), new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.4 }));
-      pcb.position.z = -9.2;
+      pcb.position.z = zPcbCtr;
       grp.add(pcb);
-      // Black square AS5600 SOIC-8 Hall sensor chip dead-center (top at Z = -7.2 mm -> exact 2.0 mm below magnet!)
       const chip = new THREE.Mesh(new THREE.BoxGeometry(5.0, 5.0, 1.2), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3 }));
-      chip.position.z = -7.8;
+      chip.position.z = zChipCtr;
       grp.add(chip);
-      // White JST-XH 4-pin right-angle header poking cleanly out the open -X slot!
       const hdr = new THREE.Mesh(new THREE.BoxGeometry(4.5, 11, 4.5), new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.4 }));
-      hdr.position.set(-10.5, 0, -7.8);
+      hdr.position.set(-10.5, 0, zChipCtr);
       grp.add(hdr);
       hwFixed.add(grp);
     });
@@ -825,7 +826,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         mesh.position.set(exX * ex, exY * ex, exZ * ex);
       });
       hwPrism.position.set(0, 0, 36 * ex);
-      mag1.position.set(0, 0, -3.95 - 24 * ex); // stays tucked inside 02b_center_shaft_pin (+12*ex net!)
+      mag1.position.set(0, 0, zMagCtr - 24 * ex); // stays tucked inside 02b_center_shaft_pin (+12*ex net!)
       hwArmPinion.position.set(-16 * ex, -20 * ex, 14 * ex);
       hwArm.position.set(18 * ex, -10 * ex, 10 * ex);
 
