@@ -388,17 +388,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       hwPrism.add(edges);
     }
 
-    // 2. 608ZZ Steel Bearing (8x22x7 mm at Z = 8..15 mm)
+    // 2. DUAL Stacked 608ZZ Steel Bearings (2x 8x22x7 mm at Z = 1..15 mm -> zero prism table wobble!)
     {
       const outer = new THREE.Shape();
       outer.absarc(0, 0, 11, 0, Math.PI * 2, false);
       const hole = new THREE.Path();
       hole.absarc(0, 0, 4, 0, Math.PI * 2, true);
       outer.holes.push(hole);
-      const bGeom = new THREE.ExtrudeGeometry(outer, { depth: 7, bevelEnabled: false });
-      const bMesh = new THREE.Mesh(bGeom, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 }));
-      bMesh.position.z = 8.0;
-      hwFixed.add(bMesh);
+      const bGeom = new THREE.ExtrudeGeometry(outer, { depth: 6.8, bevelEnabled: false });
+      const bMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+      const b1 = new THREE.Mesh(bGeom, bMat); b1.position.z = 1.0;
+      const b2 = new THREE.Mesh(bGeom, bMat); b2.position.z = 8.0;
+      hwFixed.add(b1, b2);
     }
 
     // 3. 28BYJ-48 Stepper Motor dropping into top opening (ears rest on Z = stepper_seat_z = +5 mm!)

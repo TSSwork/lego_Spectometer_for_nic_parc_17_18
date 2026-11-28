@@ -290,10 +290,10 @@ def build_01_unified_baseplate():
     part = slab + collar + thrust + ticks + stepper_boss
 
     # --- Cutouts ---
-    # 1. Central 608ZZ bearing seat (Z = 8.0 .. 15.5)
-    part -= Pos(0, 0, 8.0 + (BEARING_H + 1.0) / 2.0) * Cylinder((BEARING_OD + CLEARANCE_PRESS * 2) / 2.0, BEARING_H + 1.0)
-    # 2. Central shaft/magnet clearance bore right through center (Ø12 mm, Z = -6 .. +9)
-    part -= Pos(0, 0, 1.5) * Cylinder(6.5, 16.0)
+    # 1. Central DUAL 608ZZ bearing seat (2x 7 mm = 14.0 mm stacked inside Z = 1.0..15.0 -> ZERO table wobble!)
+    part -= Pos(0, 0, 1.0 + (2.0 * BEARING_H + 1.0) / 2.0) * Cylinder((BEARING_OD + CLEARANCE_PRESS * 2) / 2.0, 2.0 * BEARING_H + 1.0)
+    # 2. Central shaft/magnet cup clearance bore right through center (Ø12.5 mm, Z = -5 .. +2)
+    part -= Pos(0, 0, -1.5) * Cylinder(6.25, 10.0)
 
     # 3. 28BYJ-48 TOP DROP-IN OPENING (Ø28.8 mm round body cutout + blue wire-cap notch)
     part -= Pos(STEPPER_BODY_X, STEPPER_BODY_Y, 0.0) * Cylinder((STEPPER_BODY_D + 0.8) / 2.0, 20.0)
@@ -309,8 +309,8 @@ def build_01_unified_baseplate():
         ey = STEPPER_BODY_Y + d_ear * math.sin(_ear_rad)
         part -= Pos(ex, ey, 0.0) * Cylinder(M3_HOLE_D / 2.0, 20.0)
 
-    # 4. AS5600 #2 arm encoder pinion shaft clearance hole (Ø7.4 mm)
-    part -= Pos(ENC_SHAFT_X, ENC_SHAFT_Y, -BASE_THICK / 2.0) * Cylinder(3.7, BASE_THICK + 2.0)
+    # 4. AS5600 #2 arm encoder pinion shaft clearance hole (Ø10.2 mm for sturdy Ø9.4 mm magnet-cup shaft!)
+    part -= Pos(ENC_SHAFT_X, ENC_SHAFT_Y, -BASE_THICK / 2.0) * Cylinder(5.1, BASE_THICK + 2.0)
 
     # 5. M3 mounting holes for under-mounted AS5600 #1 cradle (center) and AS5600 #2 cradle
     for (cx, cy) in [(0.0, 0.0), (ENC_SHAFT_X, ENC_SHAFT_Y)]:
@@ -394,9 +394,10 @@ def build_02_prism_table_gear():
 
     part = gear + rim
 
-    # Central press-fit bore for the Ø8 mm LEGO shaft pin (with flat keyway so it never slips!)
-    pin_bore = Pos(0, 0, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Cylinder((BEARING_ID + 0.25) / 2.0, TABLE_GEAR_H + 2.0)
-    part -= pin_bore
+    # Central Double-D keyed bore for Part 2b (anti-slip keyway so Prism Table NEVER slips relative to AS5600 #1!)
+    key_cyl = Pos(0, 0, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Cylinder((BEARING_ID + 0.25) / 2.0, TABLE_GEAR_H + 2.0)
+    key_flat = Pos(0, 0, TABLE_Z0 + TABLE_GEAR_H / 2.0) * Box(6.2, BEARING_ID + 2.0, TABLE_GEAR_H + 2.0)
+    part -= (key_cyl & key_flat)
 
     # Two M3 bolt holes beside Base BC (at 2 mm air gap + 9 mm into Sensor R box center)
     # Centered at u = 27 mm from B(0, -20) along BC unit tangent (sqrt3/2, +1/2), outward normal (1/2, -sqrt3/2)
@@ -420,18 +421,29 @@ def build_02_prism_table_gear():
 
 def build_02b_center_shaft_pin():
     """
-    Part 2b: Separate Ø8 mm press-fit central shaft pin joining Prism Table to 608ZZ bearing
-    and reaching down to Z_MAGNET_BOT so Diametric Magnet #1 (Ø6x2.5 mm) sits at an EXACT
-    2.0 mm air gap directly above the black AS5600 #1 chip (top at Z_IC_TOP)!
-    Print orientation: standing upright on top end. ZERO supports!
+    Part 2b: Anti-Slip Keyed Ø8 mm Shaft Pin with Sturdy Ø9.6 mm Bottom Magnet Cup!
+    Slides UP from underneath through the Ø12.5 mm baseplate hole into the DUAL 608ZZ
+    bearings (Z = 1..15 mm) and locks into the Prism Table via a Double-D key (Z = 16..22 mm)
+    so the prism NEVER slips relative to Magnet #1!
+    Bottom Ø9.6 mm cup gives 1.6 mm thick walls around the Ø6x2.5 mm diametric magnet at
+    exact 2.0 mm air gap above AS5600 #1!
+    Print orientation: standing upright on its flat Ø9.6 mm magnet cup base. ZERO supports!
     """
-    z_bot = Z_MAGNET_BOT
-    shaft_h = TABLE_DECK_Z - z_bot
-    shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder((BEARING_ID - 0.15) / 2.0, shaft_h)
-    # Small retaining flange resting on 608ZZ inner race (Z = 15.0..16.0)
-    shoulder = Pos(0, 0, 15.5) * Cylinder(5.5, 1.0)
-    part = shaft + shoulder
-    # Bottom recess for Ø6x2.5 mm Diametric Magnet #1 (press-fit / superglue flush at Z_MAGNET_BOT)
+    z_bot = Z_MAGNET_BOT  # -4.2 mm
+    # 1. Sturdy Ø9.6 mm lower magnet cup (Z = -4.2 .. +0.8 mm, 1.6 mm thick walls around Ø6.35 mm magnet!)
+    cup_h = 5.0
+    cup = Pos(0, 0, z_bot + cup_h / 2.0) * Cylinder(4.8, cup_h)
+    # 2. Snug Ø7.85 mm bearing axle running through BOTH stacked 608ZZ bearings (Z = +0.8 .. +16.0 mm)
+    axle_h = 15.2
+    axle = Pos(0, 0, 0.8 + axle_h / 2.0) * Cylinder((BEARING_ID - 0.15) / 2.0, axle_h)
+    # 3. Top Double-D keyed stub locking into Prism Table (Z = 16.0 .. 22.0 mm, zero rotational slip!)
+    key_h = TABLE_GEAR_H
+    key_stub = (
+        Pos(0, 0, TABLE_Z0 + key_h / 2.0) * Cylinder((BEARING_ID - 0.15) / 2.0, key_h)
+        & Pos(0, 0, TABLE_Z0 + key_h / 2.0) * Box(5.8, BEARING_ID + 2.0, key_h + 1.0)
+    )
+    part = cup + axle + key_stub
+    # Bottom recess for Ø6x2.5 mm Diametric Magnet #1 (1.6 mm solid wall around pocket!)
     part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
     return part
 
@@ -607,18 +619,19 @@ def build_07_laser_mount_block():
 def build_08_arm_encoder_pinion():
     """
     Part 8: 12-tooth m=2.0 Pinion Gear driven 3:1 by the manual arm gear sector,
-    with Ø6.4 mm shaft dropping through the baseplate down to Z_MAGNET_BOT so
-    Diametric Magnet #2 sits at an EXACT 2.0 mm air gap directly above AS5600 #2!
+    with a STURDY Ø9.4 mm shaft (1.5 mm thick walls around the Ø6.35 mm magnet pocket!)
+    dropping through the Ø10.2 mm baseplate hole down to Z_MAGNET_BOT (exact 2.0 mm air gap
+    above AS5600 #2!).
     Print orientation: gear face down. ZERO supports!
     """
     gear = make_spur_gear(Z_ENC_PINION, GEAR_M, ARM_THICK, z0=ARM_Z0)
     z_bot = Z_MAGNET_BOT
     shaft_h = ARM_Z0 - z_bot
-    shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder(3.3, shaft_h)
-    # Tiny 0.5 mm thrust washer under gear resting on baseplate top (Z = 0..0.5)
-    thrust = Pos(0, 0, 0.25) * Cylinder(5.5, 0.5)
+    shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder(4.7, shaft_h)  # Ø9.4 mm -> 1.5 mm solid wall!
+    # Thrust collar under gear resting on baseplate top (Z = 0..0.5, Ø13 mm > Ø10.2 mm hole)
+    thrust = Pos(0, 0, 0.25) * Cylinder(6.5, 0.5)
     part = gear + shaft + thrust
-    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (press-fit / glue flush at Z_MAGNET_BOT)
+    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (1.5 mm sturdy wall around pocket!)
     part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
     return Pos(ENC_SHAFT_X, ENC_SHAFT_Y, 0.0) * part
 

@@ -40,7 +40,7 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 |---|---:|---|---|
 | `01_unified_baseplate.stl` | 1 | `196.0 × 180.0 × 19.0` | Sculpted lightweight 4 mm baseplate with truss cutouts (−42% PLA, `0%` overhang), stationary Ø28 mm arm collar, `608ZZ` seat, top-drop-in `28BYJ-48` opening, degree ticks, cable pass-through slots |
 | `02_prism_table_gear.stl` | 1 | `99.7 × 99.7 × 9.5` | Lightened 48T (`m = 2.0`) geared prism deck (`3:1` w/ stepper → `0.029°`/half-step) + 40 mm prism pocket |
-| `02b_center_shaft_pin.stl` | 1 | `11.0 × 11.0 × 26.2` | Ø8 mm press-fit pin through `608ZZ` holding Ø6×2.5 mm diametric magnet #1 (`2.0 mm` over `AS5600 #1`) |
+| `02b_center_shaft_pin.stl` | 1 | `9.6 × 9.6 × 26.2` | Double-D keyed Ø8 mm shaft through **dual `608ZZ`** bearings + sturdy Ø9.6 mm bottom cup (`1.6 mm` wall) holding magnet #1 (`2.0 mm` over `AS5600 #1`) |
 | `03_sensor_r_diffuser_box.stl` | 1 | `24.0 × 23.0 × 18.0` | Fixed `2.0 mm` air gap beside prism base (`u = 27 mm` from vertex $B$); 18 mm white paper diffuser window → 1× `BPW34 #2` + outward rear wire spout |
 | `04_stepper_pinion.stl` | 1 | `35.7 × 35.7 × 14.5` | 16T (`m = 2.0`) pinion pressing onto `28BYJ-48` 5 mm Double-D shaft (`7.5 mm` engagement) |
 | `05_manual_detector_arm.stl` | 1 | `129.4 × 56.8 × 6.0` | Hand-guided arm pivoting on Ø28 mm collar (`0.35 mm` Anet A8 clearance) + 36T `3:1` gear sector + pointer |
@@ -65,7 +65,7 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 | `LM358` DIP-8 Dual Op-Amp IC + resistors/caps | 1 | 2-channel DC photodiode amplifier on breadboard (`A1`, `A2`) |
 | `KY-008` 650 nm 5 mW Red Laser Module | 1 | Fixed collimated source switched via `D6` + NPN transistor (ambient cancellation) |
 | `5V` Buzzer | 1 | Audio peak-lock & sweep alert (`D7`) |
-| `608ZZ` Deep Groove Ball Bearing (`8×22×7 mm`) | 1 | Smooth central prism table bearing |
+| `608ZZ` Deep Groove Ball Bearing (`8×22×7 mm`) | 2 | Stacked vertically inside the `15 mm` center collar (`14 mm` dual-bearing column → zero prism table wobble) |
 | `LM2596` / `Mini360` 5V Buck Converter + `2× 18650` casing | 1 | Steps `7.4–8.4V` battery pack down to `5.0V` exclusively for `ULN2003` (common `GND` only; Arduino logic runs cleanly on USB `5V`) |
 | `JST-XH 2.54 mm` Connector Sets + M3×10/16/25 screws & nuts | 4× 2P, 2× 4P | Plug-and-play LEGO wire harness into standard breadboard / Arduino DuPont headers |
 
