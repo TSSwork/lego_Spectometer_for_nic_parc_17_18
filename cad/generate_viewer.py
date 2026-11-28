@@ -230,14 +230,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
 
         <div>
-          <div class="section-title">3D-Printed LEGO Parts (11 STLs)</div>
+          <div class="section-title">3D-Printed LEGO Parts (12 STLs)</div>
           <div id="partList" class="part-list"></div>
         </div>
       </div>
 
       <div id="inspector" class="inspector">
         <strong>Click any part in the list or 3D view</strong>
-        <span>All 11 STL parts are watertight, fit Anet A8 (max 196×170 mm), and print flat with zero supports.</span>
+        <span>All 12 STL parts are watertight, fit Anet A8 (max 196×178 mm), and print flat with zero supports.</span>
       </div>
     </aside>
 
@@ -416,11 +416,47 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       body.position.set(M.stepper_body[0], M.stepper_body[1], seatZ - 9.5);
       motorGrp.add(body);
 
-      // Mounting ear plate (42 x 7 x 1 mm) resting flat ON TOP of Z = seatZ!
-      const ears = new THREE.Mesh(new THREE.BoxGeometry(42, 7, 1.2), metalMat);
-      ears.position.set(M.stepper_body[0], M.stepper_body[1], seatZ + 0.6);
+      // Mounting ear plate with real rounded tabs + 2x M3x25 bolts clamping top ears -> baseplate -> under-cradle!
+      const earShape = new THREE.Shape();
+      earShape.moveTo(-17.5, -3.5);
+      earShape.lineTo(17.5, -3.5);
+      earShape.absarc(17.5, 0, 3.5, -Math.PI / 2, Math.PI / 2, false);
+      earShape.lineTo(-17.5, 3.5);
+      earShape.absarc(-17.5, 0, 3.5, Math.PI / 2, 3 * Math.PI / 2, false);
+      [-17.5, 17.5].forEach((hx) => {
+        const h = new THREE.Path();
+        h.absarc(hx, 0, 2.1, 0, Math.PI * 2, true);
+        earShape.holes.push(h);
+      });
+      const ears = new THREE.Mesh(new THREE.ExtrudeGeometry(earShape, { depth: 1.0, bevelEnabled: false }), metalMat);
+      ears.position.set(M.stepper_body[0], M.stepper_body[1], seatZ);
       ears.rotation.z = earRad;
       motorGrp.add(ears);
+
+      // Visible M3x25 stainless steel socket bolts + hex nuts clamping the motor & anti-vibration under-cradle!
+      const boltMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
+      [-17.5, 17.5].forEach((dEar) => {
+        const bx = M.stepper_body[0] + dEar * Math.cos(earRad);
+        const by = M.stepper_body[1] + dEar * Math.sin(earRad);
+        // Socket cap head sitting on top of metal ear (Z = seatZ+1 .. seatZ+4)
+        const headG = new THREE.CylinderGeometry(2.75, 2.75, 3.0, 16);
+        headG.rotateX(Math.PI / 2);
+        const head = new THREE.Mesh(headG, boltMat);
+        head.position.set(bx, by, seatZ + 2.5);
+        motorGrp.add(head);
+        // Threaded M3x25 shaft going straight through ear -> baseplate -> bottom under-cradle!
+        const shankG = new THREE.CylinderGeometry(1.5, 1.5, 24.0, 12);
+        shankG.rotateX(Math.PI / 2);
+        const shank = new THREE.Mesh(shankG, boltMat);
+        shank.position.set(bx, by, seatZ - 11.0);
+        motorGrp.add(shank);
+        // Captive M3 hex nut seated inside bottom of under-cradle (Z = -16.5..-14.0)
+        const nutG = new THREE.CylinderGeometry(3.2, 3.2, 2.5, 6);
+        nutG.rotateX(Math.PI / 2);
+        const nut = new THREE.Mesh(nutG, boltMat);
+        nut.position.set(bx, by, -15.2);
+        motorGrp.add(nut);
+      });
 
       // Blue plastic wire housing on far outward edge of motor body
       const cap = new THREE.Mesh(new THREE.BoxGeometry(7, 15, 17), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 }));

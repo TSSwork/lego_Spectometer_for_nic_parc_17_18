@@ -32,7 +32,7 @@ A compact, modular **"LEGO-style" 3D-printable mini-spectrometer** designed for 
 
 ---
 
-## Modular 3D-Printed "LEGO" Parts (11 Watertight STLs)
+## Modular 3D-Printed "LEGO" Parts (12 Watertight STLs)
 
 All optical components mount to **one unified flat baseplate** so the Laser, Prism mid-height, Sensor R diffuser window, and Manual Arm slit stay permanently co-planar at **`Z_BEAM = 34.0 mm`** (zero leveling screws required). All parts are pre-oriented flat at `Z = 0` and fit on a standard **Anet A8 (`220 × 220 mm`)** or **Creality Ender-6 (`250 × 250 mm`)** bed.
 
@@ -48,7 +48,8 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 | `07_laser_mount_block.stl` | 1 | `24.0 × 26.0 × 41.0` | Clamps `KY-008` Ø6.5 mm barrel at `Z_BEAM = 34 mm` + front slot for white `1.5 mm` pinhole zeroing card |
 | `08_arm_encoder_pinion.stl` | 1 | `27.6 × 27.6 × 11.7` | 12T (`m = 2.0`) pinion driven `3:1` by arm sector; holds diametric magnet #2 (`2.0 mm` over `AS5600 #2`) |
 | `09_as5600_cradle.stl` | 2 | `28.4 × 39.0 × 7.0` | Open-sided snap-fit cradles (`17 mm` U-slots on both header edges) bolted under baseplate with M3 |
-| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 14.0` | Corner stand-off feet clearing the `28BYJ-48` motor underside by `5 mm` |
+| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 14.0` | Corner stand-off feet clearing the Stepper Under-Cradle (`Z = -16.5 mm`) by `2.5 mm` |
+| `11_stepper_under_cradle.stl` | 1 | `45.0 × 34.0 × 11.5` | Anti-vibration bottom support cup clamping the `28BYJ-48` body from underneath via the same 2× `M3 × 25 mm` ear bolts |
 
 **Recommended Anet A8 / Ender-6 print settings:** PLA, `0.2 mm` layer height, `3` walls, `20%` gyroid infill, **no supports** (use a `5 mm` brim on `01_unified_baseplate.stl` to prevent corner lifting).
 
@@ -66,7 +67,7 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 | `5V` Buzzer | 1 | Audio peak-lock & sweep alert (`D7`) |
 | `608ZZ` Deep Groove Ball Bearing (`8×22×7 mm`) | 1 | Smooth central prism table bearing |
 | `LM2596` / `Mini360` 5V Buck Converter + `2× 18650` casing | 1 | Steps `7.4–8.4V` battery pack down to `5.0V` exclusively for `ULN2003` (common `GND` only; Arduino logic runs cleanly on USB `5V`) |
-| `JST-XH 2.54 mm` Connector Sets + M3×10/16 screws & nuts | 4× 2P, 2× 4P | Plug-and-play LEGO wire harness into standard breadboard / Arduino DuPont headers |
+| `JST-XH 2.54 mm` Connector Sets + M3×10/16/25 screws & nuts | 4× 2P, 2× 4P | Plug-and-play LEGO wire harness into standard breadboard / Arduino DuPont headers |
 
 ---
 

@@ -289,14 +289,13 @@ def build_01_unified_baseplate():
     wire_nx = STEPPER_BODY_X + 14.0 * math.cos(math.radians(STEPPER_ANGLE_DEG))
     wire_ny = STEPPER_BODY_Y + 14.0 * math.sin(math.radians(STEPPER_ANGLE_DEG))
     part -= Pos(wire_nx, wire_ny, 0.0) * Rot(0, 0, STEPPER_ANGLE_DEG) * Box(9.0, 17.5, 20.0)
-    # 28BYJ-48 mounting ear M3 holes (35 mm apart PERPENDICULAR to the 8.0 mm shaft offset!)
+    # 28BYJ-48 mounting ear M3 through-holes (35 mm apart PERPENDICULAR to the 8.0 mm shaft offset!)
+    # M3x25 bolts pass down through the motor ears -> baseplate -> Part 11 (anti-vibration under-cradle)!
     _ear_rad = math.radians(STEPPER_EAR_ANGLE_DEG)
     for d_ear in (-STEPPER_EAR_PITCH / 2.0, STEPPER_EAR_PITCH / 2.0):
         ex = STEPPER_BODY_X + d_ear * math.cos(_ear_rad)
         ey = STEPPER_BODY_Y + d_ear * math.sin(_ear_rad)
         part -= Pos(ex, ey, 0.0) * Cylinder(M3_HOLE_D / 2.0, 20.0)
-        # Underside captive M3 hex nut pocket so you can tighten bolts straight from the top!
-        part -= Pos(ex, ey, -BASE_THICK) * hex_prism(M3_NUT_AF, M3_NUT_H)
 
     # 4. AS5600 #2 arm encoder pinion shaft clearance hole (Ø7.4 mm)
     part -= Pos(ENC_SHAFT_X, ENC_SHAFT_Y, -BASE_THICK / 2.0) * Cylinder(3.7, BASE_THICK + 2.0)
@@ -623,8 +622,9 @@ def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.
 def build_10_base_foot(fx: float = 0.0, fy: float = 0.0):
     """
     Part 10: Corner Stand-Off Foot (print 4x identical!). Bolts under the 4 corners of
-    the unified baseplate, lifting it 22 mm above the desk so the 19 mm 28BYJ-48 stepper
-    and both AS5600 cradles tuck cleanly underneath with 3 mm desk clearance.
+    the unified baseplate, lifting it 14 mm above the desk (Z = -19 mm) so both the
+    AS5600 cradles (Z = -12 mm) and the Stepper Anti-Vibration Cradle (Z = -16.5 mm)
+    clear the desk cleanly.
     Print orientation: flat bottom on bed. ZERO supports!
     """
     z_top = -BASE_THICK
@@ -633,6 +633,42 @@ def build_10_base_foot(fx: float = 0.0, fy: float = 0.0):
     foot -= Pos(0, 0, z_top - FOOT_H / 2.0) * Cylinder(M3_HOLE_D / 2.0, FOOT_H + 2.0)
     foot -= Pos(0, 0, z_top - FOOT_H) * hex_prism(M3_NUT_AF, 4.0)
     return Pos(fx, fy, 0.0) * foot
+
+
+def build_11_stepper_under_cradle():
+    """
+    Part 11: Anti-Vibration Bottom Support Cradle for the 28BYJ-48 Stepper Motor!
+    Bolts directly under the baseplate (Z = -5.0 down to -16.5 mm) using the EXACT SAME
+    2x M3x25 mm screws that clamp the motor's top metal ears! Snugly supports the bottom
+    and sides of the Ø28 mm motor can (eliminating vibration & gear-mesh wobble) while
+    leaving a clean notch for the blue plastic wire cap and 2.5 mm clearance above desk.
+    Print orientation: flat bottom on bed. 0% overhang, ZERO supports!
+    """
+    z_top = -BASE_THICK            # -5.0 mm (flush against baseplate underside)
+    z_motor_bot = STEPPER_SEAT_Z - STEPPER_BODY_H  # -14.0 mm (bottom of 28BYJ-48 can)
+    floor_t = 2.5
+    z_bot = z_motor_bot - floor_t  # -16.5 mm (still 2.5 mm clear above desk at Z = -19 mm!)
+    cradle_h = z_top - z_bot       # 11.5 mm tall
+
+    # Build in local coordinates centered at motor body, ears along local X, blue wire cap along local +Y
+    outer_cup = Pos(0, 0, z_bot + cradle_h / 2.0) * Cylinder(STEPPER_BODY_D / 2.0 + 3.0, cradle_h)
+    ear_bar = Pos(0, 0, z_bot + cradle_h / 2.0) * Box(STEPPER_EAR_PITCH + 10.0, 10.5, cradle_h)
+    part = outer_cup + ear_bar
+
+    # Snug circular motor pocket (Ø28.5 mm ID, floor at Z = -14.0 mm -> supports motor bottom!)
+    part -= Pos(0, 0, z_motor_bot + (cradle_h + 1.0) / 2.0) * Cylinder((STEPPER_BODY_D + 0.5) / 2.0, cradle_h + 1.0)
+    # Open side notch along local +Y for the blue plastic wire housing!
+    part -= Pos(0, STEPPER_BODY_D / 2.0 + 1.5, z_motor_bot + (cradle_h + 1.0) / 2.0) * Box(17.5, 10.0, cradle_h + 1.0)
+    # Small center heat-vent / drainage hole in bottom floor
+    part -= Pos(0, 0, z_bot + floor_t / 2.0) * Cylinder(5.0, floor_t + 2.0)
+
+    # 2x M3 through-holes + bottom captive M3 hex nut pockets (35 mm pitch along local X)
+    for dx in (-STEPPER_EAR_PITCH / 2.0, STEPPER_EAR_PITCH / 2.0):
+        part -= Pos(dx, 0, z_bot + cradle_h / 2.0) * Cylinder(M3_HOLE_D / 2.0, cradle_h + 2.0)
+        part -= Pos(dx, 0, z_bot) * hex_prism(M3_NUT_AF, 3.0)
+
+    # Rotate so local X aligns with STEPPER_EAR_ANGLE_DEG (30°) and local +Y aligns with STEPPER_ANGLE_DEG (120°)
+    return Pos(STEPPER_BODY_X, STEPPER_BODY_Y, 0.0) * Rot(0, 0, STEPPER_EAR_ANGLE_DEG) * part
 
 
 # ==============================================================================
@@ -810,9 +846,20 @@ def main():
             "color": "#475569",
             "group": "fixed",
             "explode": [0, 0, -24],
-            "notes": "Print 4x identical 14 mm legs; clears the 28BYJ-48 bottom (Z=-14 mm) by 5 mm above desk.",
+            "notes": "Print 4x identical 14 mm legs; clears Stepper Cradle (Z=-16.5 mm) by 2.5 mm above desk.",
             "shape": build_10_base_foot(FOOT_COORDS[0][0], FOOT_COORDS[0][1]),
             "print_rot": (0, 0, 0),
+        },
+        {
+            "id": "11_stepper_under_cradle",
+            "label": "28BYJ-48 Anti-Vibration Under-Cradle",
+            "qty": 1,
+            "color": "#0284c7",
+            "group": "fixed",
+            "explode": [-10, 14, -26],
+            "notes": "Bolts under baseplate with the same 2x M3x25 screws clamping the motor ears; holds motor bottom rigidly to stop vibration.",
+            "shape": build_11_stepper_under_cradle(),
+            "print_rot": (0, 0, -STEPPER_EAR_ANGLE_DEG),
         },
     ]
 
