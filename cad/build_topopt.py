@@ -727,6 +727,7 @@ def main():
     ]
 
     results = []
+    viewer_topopt = {}
     tot_orig = 0.0
     tot_opt = 0.0
 
@@ -746,6 +747,13 @@ def main():
         area_opt = opt_tm.area / 100.0
         tot_orig += v_orig * qty
         tot_opt += v_opt * qty
+
+        # Export assembled-coordinate Three.js mesh for spectrometer_3d_viewer.html
+        viewer_topopt[pid] = {
+            "volume_cm3": round(v_opt, 2),
+            "saved_pct": round(pct, 1),
+            "mesh": bs.shape_to_threejs_mesh(shape, linear_deflection=0.30),
+        }
 
         ok = wt and (comps == 1)
         print(
@@ -784,6 +792,11 @@ def main():
             "saved_pct": round(tot_saved, 1),
             "parts": results,
         }, f, indent=2)
+
+    topopt_bundle = CAD_DIR / "topopt_meshes.json"
+    with open(topopt_bundle, "w") as f:
+        json.dump(viewer_topopt, f, separators=(",", ":"))
+    print(f"Saved Three.js TopOpt mesh overlay: {topopt_bundle} ({topopt_bundle.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

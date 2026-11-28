@@ -8,6 +8,7 @@ from pathlib import Path
 
 CAD_DIR = Path(__file__).resolve().parent
 BUNDLE_PATH = CAD_DIR / "assembly_meshes.json"
+TOPOPT_BUNDLE_PATH = CAD_DIR / "topopt_meshes.json"
 OUT_HTML = CAD_DIR.parent / "spectrometer_3d_viewer.html"
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -168,10 +169,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <aside>
       <div class="aside-header">
         <h1>LEGO Mini-Spectrometer CAD</h1>
-        <p>build123d STL Assembly · Anet A8 (220×220 mm) · Z<sub>beam</sub> = 34 mm</p>
+        <p>build123d STL Assembly · Ender-6 / Anet A8 · Z<sub>beam</sub> = 34 mm</p>
       </div>
 
       <div class="aside-body">
+        <div>
+          <div class="section-title">STL Geometry Variant</div>
+          <div class="btn-grid">
+            <button id="btnVarTopOpt" type="button" class="active">TopOpt (SIMP −14%)</button>
+            <button id="btnVarStd" type="button">Standard STLs</button>
+          </div>
+        </div>
+
         <div>
           <div class="section-title">Mechanism &amp; Optical Controls</div>
           <div class="ctrl">
@@ -344,19 +353,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         localOffset = [M.enc_shaft[0], M.enc_shaft[1], 0];
       }
 
-      const geom = makeGeometryFromData(p.mesh, localOffset);
+      const geomStd = makeGeometryFromData(p.mesh, localOffset);
+      const geomTopOpt = p.mesh_topopt ? makeGeometryFromData(p.mesh_topopt, localOffset) : null;
       const mat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(p.color),
         roughness: 0.45,
         metalness: 0.12,
       });
-      const mesh = new THREE.Mesh(geom, mat);
+      const mesh = new THREE.Mesh(geomTopOpt || geomStd, mat);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData = { partId: p.id };
       parent.add(mesh);
 
-      partEntries.push({ spec: p, mesh, mat, baseColor: new THREE.Color(p.color) });
+      partEntries.push({ spec: p, mesh, mat, geomStd, geomTopOpt, baseColor: new THREE.Color(p.color) });
       clickableMeshes.push(mesh);
     });
 
@@ -964,8 +974,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     // --- UI State & Part List ---
-    const state = { explode: 0, iDeg: 48.6, armDeg: 37.2, autoTrack: true, showLaser: true, animating: false, lastT: 0 };
+    const state = { variant: 'topopt', selectedId: null, explode: 0, iDeg: 48.6, armDeg: 37.2, autoTrack: true, showLaser: true, animating: false, lastT: 0 };
     const el = {
+      btnVarTopOpt: document.getElementById('btnVarTopOpt'), btnVarStd: document.getElementById('btnVarStd'),
       slExplode: document.getElementById('slExplode'), valExplode: document.getElementById('valExplode'),
       slI: document.getElementById('slI'), valI: document.getElementById('valI'),
       slArm: document.getElementById('slArm'), valArm: document.getElementById('valArm'),
@@ -977,7 +988,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       btnAnim: document.getElementById('btnAnim'),
     };
 
+    function partVolLabel(s) {
+      if (state.variant === 'topopt' && s.volume_topopt_cm3 != null) {
+        return `${s.volume_topopt_cm3} cm³ (TopOpt −${s.saved_pct}%)`;
+      }
+      return `${s.volume_cm3} cm³`;
+    }
+
     function selectPart(pid) {
+      state.selectedId = pid;
       partEntries.forEach(({ spec, mat }) => {
         const isSel = spec.id === pid;
         mat.emissive.setHex(isSel ? 0x1d4ed8 : 0x000000);
@@ -987,11 +1006,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const found = partEntries.find((e) => e.spec.id === pid);
       if (found) {
         const s = found.spec;
-        el.inspector.innerHTML = `<strong>${s.label} (Qty: ${s.qty} · ${s.bbox_mm.join(' × ')} mm · ${s.volume_cm3} cm³)</strong><span>${s.notes}</span>`;
+        const folder = state.variant === 'topopt' ? 'cad/stl_topopt/' : 'cad/stl/';
+        el.inspector.innerHTML = `<strong>${s.label} (Qty: ${s.qty} · ${s.bbox_mm.join(' × ')} mm · ${partVolLabel(s)})</strong><span>${s.notes} · File: <code>${folder}${s.id}.stl</code></span>`;
       }
     }
 
-    partEntries.forEach(({ spec, mesh }) => {
+    partEntries.forEach((entry) => {
+      const { spec, mesh } = entry;
       const row = document.createElement('div');
       row.className = 'part-item';
       row.dataset.id = spec.id;
@@ -1000,13 +1021,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span class="swatch" style="background:${spec.color}"></span>
         <div class="part-meta">
           <div class="part-name">${spec.label}</div>
-          <div class="part-dim mono">${spec.bbox_mm[0]}×${spec.bbox_mm[1]}×${spec.bbox_mm[2]} mm · ×${spec.qty}</div>
+          <div class="part-dim mono"></div>
         </div>`;
+      entry.dimEl = row.querySelector('.part-dim');
       const cb = row.querySelector('input');
       cb.addEventListener('click', (e) => { e.stopPropagation(); mesh.visible = cb.checked; });
       row.addEventListener('click', () => selectPart(spec.id));
       el.partList.appendChild(row);
     });
+
+    function setVariant(v) {
+      state.variant = v;
+      el.btnVarTopOpt.classList.toggle('active', v === 'topopt');
+      el.btnVarStd.classList.toggle('active', v === 'standard');
+      partEntries.forEach(({ spec, mesh, geomStd, geomTopOpt, dimEl }) => {
+        mesh.geometry = (v === 'topopt' && geomTopOpt) ? geomTopOpt : geomStd;
+        const badge = (v === 'topopt' && spec.saved_pct) ? ` · TopOpt −${spec.saved_pct}%` : '';
+        dimEl.textContent = `${spec.bbox_mm[0]}×${spec.bbox_mm[1]}×${spec.bbox_mm[2]} mm · ×${spec.qty}${badge}`;
+      });
+      if (state.selectedId) selectPart(state.selectedId);
+      else {
+        el.inspector.innerHTML = v === 'topopt'
+          ? '<strong>Viewing SIMP Topology-Optimized Kit (cad/stl_topopt/)</strong><span>Smooth FEA organic trusses + 55° diamond stems · ~124 g PLA at 15% infill · 0 supports · drop-in compatible with cad/stl/.</span>'
+          : '<strong>Viewing Standard Kit (cad/stl/)</strong><span>All 12 STL parts are watertight, fit Ender-6 &amp; Anet A8 (max 196×180 mm), and print flat with zero supports.</span>';
+      }
+    }
+    el.btnVarTopOpt.addEventListener('click', () => setVariant('topopt'));
+    el.btnVarStd.addEventListener('click', () => setVariant('standard'));
+    setVariant('topopt');
 
     el.slExplode.addEventListener('input', (e) => { state.explode = +e.target.value; el.valExplode.textContent = `${state.explode}%`; updateKinematicsAndRays(); });
     el.slI.addEventListener('input', (e) => { state.animating = false; el.btnAnim.textContent = '▶ Sweep'; state.iDeg = +e.target.value; el.valI.textContent = `${state.iDeg.toFixed(1)}°`; updateKinematicsAndRays(); });
@@ -1068,7 +1110,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 
 def main():
-    bundle_text = BUNDLE_PATH.read_text()
+    bundle = json.loads(BUNDLE_PATH.read_text())
+    if TOPOPT_BUNDLE_PATH.exists():
+        topopt = json.loads(TOPOPT_BUNDLE_PATH.read_text())
+        merged = 0
+        for p in bundle["parts"]:
+            if p["id"] in topopt:
+                t = topopt[p["id"]]
+                p["mesh_topopt"] = t["mesh"]
+                p["volume_topopt_cm3"] = t["volume_cm3"]
+                p["saved_pct"] = t["saved_pct"]
+                merged += 1
+        print(f"Merged {merged} SIMP topology-optimized meshes from {TOPOPT_BUNDLE_PATH.name}")
+    bundle_text = json.dumps(bundle, separators=(",", ":"))
     html = HTML_TEMPLATE.replace("__CAD_JSON__", bundle_text)
     OUT_HTML.write_text(html)
     print(f"Generated interactive Three.js 3D CAD viewer: {OUT_HTML} ({OUT_HTML.stat().st_size / 1024:.1f} KB)")
