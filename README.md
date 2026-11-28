@@ -47,8 +47,8 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 | `06_arm_slit_head.stl` | 1 | `24.5 × 22.0 × 36.5` | 1.2 mm vertical slit + `BPW34 #1` housing at `Z_BEAM = 34 mm` + outward rear wire spout |
 | `07_laser_mount_block.stl` | 1 | `24.0 × 26.0 × 41.0` | Clamps `KY-008` Ø6.5 mm barrel at `Z_BEAM = 34 mm` + front slot for white `1.5 mm` pinhole zeroing card |
 | `08_arm_encoder_pinion.stl` | 1 | `27.6 × 27.6 × 10.7` | 12T (`m = 2.0`) pinion driven `3:1` by arm sector; holds diametric magnet #2 (`2.0 mm` over `AS5600 #2`) |
-| `09_as5600_cradle.stl` | 2 | `28.4 × 39.0 × 7.0` | Open-sided snap-fit cradles (`17 mm` U-slots on both header edges) bolted under baseplate with M3 |
-| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 15.0` | Corner stand-off feet clearing the Stepper Under-Cradle (`Z = -16.5 mm`) by `2.5 mm` |
+| `09_as5600_cradle.stl` | 2 | `28.4 × 39.0 × 7.0` | Plug-and-play cradle with **2 through-floor male header slots** (straight downward DuPont plugs!) + open side U-slots |
+| `10_base_foot.stl` | 4 | `16.0 × 16.0 × 25.0` | Corner stand-off feet (`20 mm` clear under `AS5600` PCBs so straight female DuPont plugs connect cleanly from underneath) |
 | `11_stepper_under_cradle.stl` | 1 | `45.0 × 34.0 × 12.5` | Anti-vibration bottom support cup clamping the `28BYJ-48` body from underneath via the same 2× `M3 × 25 mm` ear bolts |
 
 **Recommended Anet A8 / Ender-6 print settings:** PLA, `0.2 mm` layer height, `2–3` walls, `15%` gyroid infill, **no supports** (use a `5 mm` brim on `01_unified_baseplate.stl`). Total estimated PLA mass across all 16 printed pieces: **~136 g** (~14% of a 1 kg spool).
@@ -60,7 +60,7 @@ All optical components mount to **one unified flat baseplate** so the Laser, Pri
 | Component | Qty | Role |
 |---|---:|---|
 | `28BYJ-48` 5V Stepper + `ULN2003` driver | 1 | Drives prism table via `3:1` printed gear (built-in `JST-XH 5P`) |
-| `AS5600` Magnetic Encoder + Ø6×2.5 mm diametric magnet | 2 | `#1` prism angle (I2C `A4/A5`); `#2` manual arm angle (Analog `OUT` → `A0`, `3:1` geared) |
+| `AS5600` Magnetic Encoder + Ø6×2.5 mm diametric magnet | 2 | **Power at `3.3V` from Arduino `3.3V` pin!** `#1` prism angle (I2C `A4/A5`); `#2` manual arm angle (Analog `OUT` → `A0`, `3:1` geared) |
 | `BPW34` Silicon Photodiode | 2 | `#1` Arm slit detector (Exp 17); `#2` Sensor R diffuser box (Exp 18) |
 | `LM358` DIP-8 Dual Op-Amp IC + resistors/caps | 1 | 2-channel DC photodiode amplifier on breadboard (`A1`, `A2`) |
 | `KY-008` 650 nm 5 mW Red Laser Module | 1 | Fixed collimated source switched via `D6` + NPN transistor (ambient cancellation) |

@@ -86,7 +86,7 @@ PRISM_H_REF = 30.0                 # reference glass height for 3D viewer
 
 # --- Single-Base Optical Stack (Z = 0 is top deck of unified baseplate) ---
 BASE_THICK = 4.0                   # Lightweight 4 mm floor: Z = -4.0 to 0.0 (saves 20% plastic!)
-FOOT_H = 15.0                      # Corner feet (Z=-4..-19, clears stepper cradle Z=-16.5 by 2.5 mm!)
+FOOT_H = 25.0                      # Corner feet (Z=-4..-29) -> 20 mm clear below AS5600 PCB for straight female DuPont plugs!
 STEPPER_SEAT_Z = 5.0               # Raised drop-in motor flange seat on top of baseplate (Z=0..5 mm)
 COLLAR_OD = 28.0                   # Stationary arm pivot collar OD
 COLLAR_H = 15.0                    # Z = 0.0 to 15.0 (holds 608ZZ at Z = 8.0..15.0)
@@ -638,26 +638,29 @@ def build_08_arm_encoder_pinion():
 
 def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.0):
     """
-    Part 9: Open-Sided Snap-Fit LEGO Cradle for 23x23 mm AS5600 board (print 2x identical!).
-    BOTH opposite header sides (+X and -X) have wide 16 mm full-depth open U-slots so
-    JST-XH / DuPont header pins plug in cleanly from either side with zero wall interference.
-    Positions the black AS5600 IC chip top at Z = -7.2 mm (exact 2.0 mm below shaft magnet at Z = -5.2 mm!).
-    Print orientation: flat bottom on bed. ZERO supports!
+    Part 9: Plug-and-Play Open-Slot LEGO Cradle for 23.2x22.7 mm white AS5600 board (print 2x!).
+    - TWO through-floor pin-header slots (at X = ±6.8 mm, 4.6 x 14 mm) let you solder the
+      included STRAIGHT male header pins facing DOWNWARD out the bottom so female DuPont
+      wires plug straight in from underneath (no soldering wires to the PCB!).
+    - ALSO has wide 17 mm open U-slots on BOTH +X and -X walls for 90° right-angle pins!
+    - Positions the black AS5600 IC chip face-UP at Z_IC_TOP (exact 2.0 mm below shaft magnet!).
+    Print orientation: flat bottom on bed. 0.0% overhang, ZERO supports!
     """
     wall = 2.4
-    cradle_h = 7.0   # hangs from Z = -5.0 down to Z = -12.0
+    cradle_h = 7.0   # hangs from Z = -4.0 down to Z = -11.0
     z_top = -BASE_THICK
     outer = Pos(0, 0, z_top - cradle_h / 2.0) * Box(AS5600_PCB_CLEAR + 2 * wall, AS5600_PCB_CLEAR + 2 * wall, cradle_h)
     # Full-height mounting ears along ±Y (flat top & bottom -> 0% overhang!)
     ears = Pos(0, 0, z_top - cradle_h / 2.0) * Box(12.0, 39.0, cradle_h)
-    # Recessed pocket for 23.6 x 23.6 mm PCB (floor at Z = -12..-10, PCB rests at Z = -10..-8.4, IC top at Z = -7.2)
+    # Recessed pocket for 23.6 x 23.6 mm PCB (floor 2.0 mm thick at bottom, PCB rests at Z = -9.0..-7.4, IC top = -6.2)
     pocket = Pos(0, 0, z_top - (cradle_h - 2.0) / 2.0 + 0.3) * Box(AS5600_PCB_CLEAR, AS5600_PCB_CLEAR, cradle_h - 1.4)
-    # WIDE OPEN U-SLOTS on BOTH +X and -X sides (17 mm wide, right down to PCB floor) for AS5600 4-pin / 3-pin headers!
+    # Wide open U-slots on BOTH +X and -X walls (for optional right-angle headers & easy PCB drop-in)
     wire_slot_both_sides = Pos(0, 0, z_top - (cradle_h - 2.0) / 2.0 + 0.3) * Box(AS5600_PCB_CLEAR + 2 * wall + 4.0, 17.0, cradle_h - 1.4)
-    # Bottom inspection/push-out finger hole (lets you push the PCB out easily like LEGO!)
-    push_hole = Pos(0, 0, z_top - cradle_h + 1.0) * Cylinder(4.5, 4.0)
+    # TWO through-floor slots directly under the VCC/OUT/GND (3P) and DIR/SCL/SDA/GPO (4P) male header rows!
+    pin_slot_l = Pos(-6.8, 0, z_top - cradle_h + 1.0) * Box(4.8, 14.5, 5.0)
+    pin_slot_r = Pos(6.8, 0, z_top - cradle_h + 1.0) * Box(4.8, 14.5, 5.0)
 
-    part = outer + ears - pocket - wire_slot_both_sides - push_hole
+    part = outer + ears - pocket - wire_slot_both_sides - pin_slot_l - pin_slot_r
     for dy in (-16.5, 16.5):
         part -= Pos(0, dy, z_top - cradle_h / 2.0) * Cylinder(M3_HOLE_D / 2.0, cradle_h + 2.0)
 
