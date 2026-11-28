@@ -478,11 +478,11 @@ def build_03_sensor_r_diffuser_box():
     front_slot = Pos(0, -box_d / 2.0, 12.0) * Box(18.0, 6.0, 10.0)
     # Rear BPW34 diode pocket (Y = +box_d/2 inner wall, centered at Z = 12 mm)
     diode_slot = Pos(0, box_d / 2.0 - 1.2, 12.0) * Box(BPW34_W, 4.0, BPW34_H)
-    # Outward horizontal wire exit bore through the rear spout (Ø4.0 mm) + top zip-tie groove
-    wire_bore = Pos(0, box_d / 2.0 + 4.0, 7.0) * Rot(90, 0, 0) * Cylinder(2.0, 14.0)
+    # Outward open-top wire exit U-channel through the rear spout (4.5 mm wide -> lay wire in from above!)
+    wire_uchannel = Pos(0, box_d / 2.0 + 4.0, 12.0) * Box(4.5, 13.0, 14.0)
     zip_notch = Pos(0, box_d / 2.0 + 5.5, 11.5) * Box(11.0, 2.5, 2.0)
 
-    local_box = outer + spout - cavity - front_slot - diode_slot - wire_bore - zip_notch
+    local_box = outer + spout - cavity - front_slot - diode_slot - wire_uchannel - zip_notch
     # Mounting holes on left/right bottom for M3 bolts into prism table
     for dx in (-9.0, 9.0):
         local_box -= Pos(dx, 0, 1.25) * Cylinder(M3_HOLE_D / 2.0, 4.0)
@@ -552,31 +552,46 @@ def build_05_manual_detector_arm():
 
 def build_06_arm_slit_head():
     """
-    Part 6: Manual Arm 1.2 mm Vertical Slit Baffle + BPW34 #1 Photodiode Housing
-    with an OUTWARD rear wire-exit spout (+X away from spectrometer so wires never
-    cross under the arm or gears!).
-    Bolts onto the arm tip at R = 96 mm, centered on exact optical plane Z_BEAM = 34.0 mm!
-    Print orientation: flat on bottom (Z = 6.5 mm) or back. ZERO supports!
+    Part 6: Open-Top Manual Arm 1.2 mm Vertical Slit + BPW34 #1 Housing with
+    45°-supported outward wire spout (ZERO slicer supports!).
+    - Wide open-top drop-in chamber (10 x 12 mm) lets you place the BPW34 easily from
+      above onto an auto-height shelf (centers BPW34 active window at exact Z_BEAM = 34 mm!).
+    - Open-top 4.5 mm rear U-channel lets you lay wires straight out the back without
+      threading through a blind tunnel; 45° ramp under the spout eliminates all supports.
+    Print orientation: flat on base flange (Z = 6.5 mm). ZERO supports!
     """
     z_bot = ARM_Z0 + ARM_THICK  # 6.5 mm
     head_h = 36.5               # reaches Z = 43.0 mm
     head_x = ARM_SLIT_R - 4.0   # centered at X = 92 mm
 
-    # Base mounting flange + vertical tower + outward rear wire strain-relief spout (+X)
+    # Base mounting flange + sturdy open-top vertical tower (X = 87..101, Y = -9..+9)
     flange = Pos(head_x, 0.0, z_bot + 2.5) * Box(16.0, 22.0, 5.0)
-    tower = Pos(head_x + 2.0, 0.0, z_bot + head_h / 2.0) * Box(12.0, 16.0, head_h)
-    wire_spout = Pos(head_x + 12.0, 0.0, z_bot + 23.0) * Box(9.0, 9.0, 10.0)
+    tower = Pos(head_x + 2.0, 0.0, z_bot + head_h / 2.0) * Box(14.0, 18.0, head_h)
+
+    # Self-supporting steep 53° gusseted rear wire spout (+X = 101..109 mm, < 37° from vertical -> ZERO supports!)
+    spout_profile = [
+        (head_x + 8.5, z_bot + 10.0),   # (100.5, 16.5) flush inside tower back wall
+        (head_x + 17.0, z_bot + 21.5),  # (109.0, 28.0) 53.5° from horizontal -> prints cleanly with 0 supports!
+        (head_x + 17.0, z_bot + 30.0),  # (109.0, 36.5) outer spout wall
+        (head_x + 8.5, z_bot + 30.0),   # (100.5, 36.5) top of spout
+    ]
+    spout_face = make_face(Wire.make_polygon([(x, 0.0, z) for (x, z) in spout_profile]))
+    wire_spout = Pos(0.0, -5.0, 0.0) * extrude(spout_face, dir=(0, 1, 0), amount=10.0)
+
     part = flange + tower + wire_spout
 
-    # Vertical 1.2 mm slit on front face (facing prism center) centered at Z_BEAM = 34.0 mm
+    # Vertical 1.2 mm front slit facing prism center (Z = 28..40 mm -> centered at Z_BEAM = 34.0 mm)
     part -= Pos(head_x - 3.5, 0.0, Z_BEAM) * Box(6.0, 1.2, 12.0)
-    # Inner light chamber + rear BPW34 #1 pocket (centered at Z_BEAM = 34.0 mm)
-    part -= Pos(head_x + 4.5, 0.0, Z_BEAM) * Box(10.0, BPW34_W + 0.4, BPW34_H + 1.0)
-    # Outward horizontal wire exit bore through rear spout (Ø4.0 mm) + vertical drop from BPW34
-    part -= Pos(head_x + 7.0, 0.0, z_bot + 25.0) * Box(4.5, 4.5, 8.0)
-    part -= Pos(head_x + 12.0, 0.0, z_bot + 23.0) * Rot(0, 90, 0) * Cylinder(2.0, 14.0)
-    # Zip-tie strain-relief groove around spout
-    part -= Pos(head_x + 13.5, 0.0, z_bot + 28.0) * Box(2.5, 11.0, 2.0)
+
+    # WIDE OPEN-TOP DROP-IN CHAMBER (10 mm deep x 12 mm wide, from shelf Z = 31.7 mm right through OPEN TOP!)
+    # Resting a 4.6 mm tall BPW34 on Z = 31.7 mm automatically aligns its center to Z_BEAM = 34.0 mm!
+    part -= Pos(head_x + 3.0, 0.0, 31.7 + 14.0 / 2.0) * Box(8.0, 12.0, 14.0)
+
+    # Open-top 4.5 mm wide rear wire U-channel (drop wires straight down from above & out the back!)
+    part -= Pos(head_x + 12.0, 0.0, 30.0 + 15.0 / 2.0) * Box(13.0, 4.8, 15.0)
+    # Zip-tie strain-relief side grooves on the spout exterior (no bottom overhang!)
+    for sy in (-5.0, 5.0):
+        part -= Pos(head_x + 13.5, sy, z_bot + 26.0) * Box(2.5, 1.8, 9.0)
 
     # M3 flange mounting holes
     for dy in (-7.0, 7.0):
