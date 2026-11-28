@@ -47,8 +47,29 @@ Every single one of the 12 parts was geometrically verified for overhangs:
 
 ---
 
-## 4. The 3 Pre-Arranged Ender-6 Build Plates (`250 × 250 mm`)
+## 4. Folder Layout: `individual/` (Recommended) vs `group/`
 
-1. **`plate1_baseplate_ender6.3mf`** — `01_unified_baseplate` (TopOpt) · Layer `0.24 mm` · `2` walls · `5 mm` outer brim · `0` supports
-2. **`plate2_gears_and_arm_ender6.3mf`** — `02_prism_table_gear` (TopOpt), `05_manual_detector_arm` (TopOpt), `04_stepper_pinion`, `08_arm_encoder_pinion`, `02b_center_shaft_pin` · Layer `0.20 mm` · `3` walls (`4` on shaft pin) · `0` supports
-3. **`plate3_mounts_cradles_feet_ender6.3mf`** — `07_laser_mount_block` (TopOpt), `06_arm_slit_head` (TopOpt), `03_sensor_r_diffuser_box`, `11_stepper_under_cradle`, `2× 09_as5600_cradle`, `4× 10_base_foot` · Layer `0.20 mm` · `2–3` walls · `0` supports
+### `cad/3mf_ender6/individual/` — **Recommended for strongest layer bonding & zero stringing!**
+Printing one part at a time avoids long inter-layer cooling times (which cause weak layer adhesion on Bowden printers like the Ender-6) and prevents a single loose piece from ruining a whole plate.
+
+| Individual `.3mf` File | Qty to Print | Layer Height | Walls | Brim | Supports |
+|---|---:|---:|---:|---|---|
+| `01_unified_baseplate.3mf` | **1** | `0.24 mm` | `2` | **`5 mm` outer** | OFF |
+| `02_prism_table_gear.3mf` | **1** | `0.20 mm` | `3` | None | OFF |
+| `02b_center_shaft_pin.3mf` | **1** | `0.20 mm` | **`4`** | **`5 mm` outer** | OFF |
+| `03_sensor_r_diffuser_box.3mf` | **1** | `0.20 mm` | `2` | None | OFF |
+| `04_stepper_pinion.3mf` | **1** | `0.20 mm` | `3` | None | OFF |
+| `05_manual_detector_arm.3mf` | **1** | `0.20 mm` | `3` | None | OFF |
+| `06_arm_slit_head.3mf` | **1** | `0.20 mm` | `2` | None | OFF |
+| `07_laser_mount_block.3mf` | **1** | `0.20 mm` | `2` | None | OFF |
+| `08_arm_encoder_pinion.3mf` | **1** | `0.20 mm` | `3` | None | OFF |
+| `09_as5600_cradle.3mf` | **2** | `0.20 mm` | `2` | None | OFF |
+| `10_base_foot.3mf` | **4** | `0.20 mm` | `3` | None | OFF |
+| `11_stepper_under_cradle.3mf` | **1** | `0.20 mm` | `3` | None | OFF |
+
+> **Pro Tip for printing multiple feet (`4× 10_base_foot`) or cradles (`2× 09_as5600_cradle`) on one bed without layer cooling:** In OrcaSlicer → **Others → Special mode → Print sequence**, switch from `By layer` to **`By object`**! The printer finishes Foot #1 completely from bottom to top before moving to Foot #2 — hot, strong layer bonding + zero travel stringing!
+
+### `cad/3mf_ender6/group/` — Pre-arranged 3-Plate Batch Layout (`250 × 250 mm`)
+1. `group/plate1_baseplate_ender6.3mf` — `01_unified_baseplate` (TopOpt)
+2. `group/plate2_gears_and_arm_ender6.3mf` — `02_prism_table_gear`, `05_manual_detector_arm`, `04_stepper_pinion`, `08_arm_encoder_pinion`, `02b_center_shaft_pin`
+3. `group/plate3_mounts_cradles_feet_ender6.3mf` — `07_laser_mount_block`, `06_arm_slit_head`, `03_sensor_r_diffuser_box`, `11_stepper_under_cradle`, `2× 09_as5600_cradle`, `4× 10_base_foot`

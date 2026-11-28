@@ -183,8 +183,11 @@ def build_3mf_plate(out_path: Path, plate_name: str, placements: list[dict]):
 
 
 def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print("Building 3 Creality Ender-6 (250x250 mm) .3mf plates from cad/stl_topopt/...\n")
+    group_dir = OUT_DIR / "group"
+    indiv_dir = OUT_DIR / "individual"
+    group_dir.mkdir(parents=True, exist_ok=True)
+    indiv_dir.mkdir(parents=True, exist_ok=True)
+    print("Building Creality Ender-6 (250x250 mm) .3mf files (group/ + individual/) from cad/stl_topopt/...\n")
 
     common_std = {
         "sparse_infill_density": "15%",
@@ -195,157 +198,61 @@ def main():
         "enable_support": "0",
     }
 
-    # PLATE 1: Unified Baseplate (TopOpt) — 0.24 mm fast structural plate + 5 mm outer brim
+    # Per-part optimal OrcaSlicer overrides (reused identically for individual/ AND group/)
+    part_overrides = {
+        "01_unified_baseplate": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "outer_only", "brim_width": "5"},
+        "02_prism_table_gear": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "02b_center_shaft_pin": {**common_std, "wall_loops": "4", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "outer_only", "brim_width": "5"},
+        "03_sensor_r_diffuser_box": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "04_stepper_pinion": {**common_std, "wall_loops": "3", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "no_brim"},
+        "05_manual_detector_arm": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "06_arm_slit_head": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "07_laser_mount_block": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "08_arm_encoder_pinion": {**common_std, "wall_loops": "3", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "no_brim"},
+        "09_as5600_cradle": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "10_base_foot": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+        "11_stepper_under_cradle": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
+    }
+
+    # --- 1. INDIVIDUAL .3mf FILES (12 parts, centered at 125,125 -> strongest layer bonding, zero stringing!) ---
+    print("Individual .3mf files (cad/3mf_ender6/individual/):")
+    for pid, ov in part_overrides.items():
+        build_3mf_plate(
+            indiv_dir / f"{pid}.3mf",
+            f"{pid} (TopOpt Ender-6)",
+            [{"stl": f"{pid}.stl", "name": pid, "x": 125.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": ov}],
+        )
+
+    # --- 2. GROUPED MULTI-PART PLATES (cad/3mf_ender6/group/) ---
+    print("\nGrouped .3mf plates (cad/3mf_ender6/group/):")
     plate1 = [
-        {
-            "stl": "01_unified_baseplate.stl",
-            "name": "01_unified_baseplate_topopt",
-            "x": 125.0, "y": 125.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "2",
-                "top_shell_layers": "3",
-                "bottom_shell_layers": "3",
-                "brim_type": "outer_only",
-                "brim_width": "5",
-            },
-        }
+        {"stl": "01_unified_baseplate.stl", "name": "01_unified_baseplate_topopt", "x": 125.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": part_overrides["01_unified_baseplate"]},
     ]
-
-    # PLATE 2: Precision Moving & Geared Parts — 0.20 mm layers for sharp involute teeth & bearings
     plate2 = [
-        {
-            "stl": "02_prism_table_gear.stl",
-            "name": "02_prism_table_gear_topopt",
-            "x": 80.0, "y": 170.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "3",
-                "top_shell_layers": "3",
-                "bottom_shell_layers": "3",
-                "brim_type": "no_brim",
-            },
-        },
-        {
-            "stl": "05_manual_detector_arm.stl",
-            "name": "05_manual_detector_arm_topopt",
-            "x": 115.0, "y": 72.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "3",
-                "top_shell_layers": "3",
-                "bottom_shell_layers": "3",
-                "brim_type": "no_brim",
-            },
-        },
-        {
-            "stl": "04_stepper_pinion.stl",
-            "name": "04_stepper_pinion_16T",
-            "x": 182.0, "y": 195.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "3",
-                "top_shell_layers": "4",
-                "bottom_shell_layers": "4",
-                "brim_type": "no_brim",
-            },
-        },
-        {
-            "stl": "08_arm_encoder_pinion.stl",
-            "name": "08_arm_encoder_pinion_12T",
-            "x": 182.0, "y": 140.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "3",
-                "top_shell_layers": "4",
-                "bottom_shell_layers": "4",
-                "brim_type": "no_brim",
-            },
-        },
-        {
-            "stl": "02b_center_shaft_pin.stl",
-            "name": "02b_center_shaft_pin",
-            "x": 218.0, "y": 165.0, "rot_z_deg": 0.0,
-            "overrides": {
-                **common_std,
-                "wall_loops": "4",  # solid shear strength on Ø8 mm bearing axle & Ø9.6 mm magnet cup!
-                "top_shell_layers": "4",
-                "bottom_shell_layers": "4",
-                "brim_type": "outer_only",
-                "brim_width": "5",
-            },
-        },
+        {"stl": "02_prism_table_gear.stl", "name": "02_prism_table_gear_topopt", "x": 80.0, "y": 170.0, "rot_z_deg": 0.0, "overrides": part_overrides["02_prism_table_gear"]},
+        {"stl": "05_manual_detector_arm.stl", "name": "05_manual_detector_arm_topopt", "x": 115.0, "y": 72.0, "rot_z_deg": 0.0, "overrides": part_overrides["05_manual_detector_arm"]},
+        {"stl": "04_stepper_pinion.stl", "name": "04_stepper_pinion_16T", "x": 182.0, "y": 195.0, "rot_z_deg": 0.0, "overrides": part_overrides["04_stepper_pinion"]},
+        {"stl": "08_arm_encoder_pinion.stl", "name": "08_arm_encoder_pinion_12T", "x": 182.0, "y": 140.0, "rot_z_deg": 0.0, "overrides": part_overrides["08_arm_encoder_pinion"]},
+        {"stl": "02b_center_shaft_pin.stl", "name": "02b_center_shaft_pin", "x": 218.0, "y": 165.0, "rot_z_deg": 0.0, "overrides": part_overrides["02b_center_shaft_pin"]},
     ]
-
-    # PLATE 3: All 10 Stationary Mounts, Cradles (x2) & Corner Feet (x4)
     plate3 = [
-        {
-            "stl": "07_laser_mount_block.stl",
-            "name": "07_laser_mount_block_topopt",
-            "x": 65.0, "y": 185.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "06_arm_slit_head.stl",
-            "name": "06_arm_slit_head_topopt",
-            "x": 115.0, "y": 185.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "03_sensor_r_diffuser_box.stl",
-            "name": "03_sensor_r_diffuser_box",
-            "x": 175.0, "y": 185.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "11_stepper_under_cradle.stl",
-            "name": "11_stepper_under_cradle",
-            "x": 75.0, "y": 122.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "09_as5600_cradle.stl",
-            "name": "09_as5600_cradle_1",
-            "x": 138.0, "y": 122.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "09_as5600_cradle.stl",
-            "name": "09_as5600_cradle_2",
-            "x": 188.0, "y": 122.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "10_base_foot.stl",
-            "name": "10_base_foot_1",
-            "x": 65.0, "y": 62.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "10_base_foot.stl",
-            "name": "10_base_foot_2",
-            "x": 105.0, "y": 62.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "10_base_foot.stl",
-            "name": "10_base_foot_3",
-            "x": 145.0, "y": 62.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
-        {
-            "stl": "10_base_foot.stl",
-            "name": "10_base_foot_4",
-            "x": 185.0, "y": 62.0, "rot_z_deg": 0.0,
-            "overrides": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
-        },
+        {"stl": "07_laser_mount_block.stl", "name": "07_laser_mount_block_topopt", "x": 65.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["07_laser_mount_block"]},
+        {"stl": "06_arm_slit_head.stl", "name": "06_arm_slit_head_topopt", "x": 115.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["06_arm_slit_head"]},
+        {"stl": "03_sensor_r_diffuser_box.stl", "name": "03_sensor_r_diffuser_box", "x": 175.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["03_sensor_r_diffuser_box"]},
+        {"stl": "11_stepper_under_cradle.stl", "name": "11_stepper_under_cradle", "x": 75.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["11_stepper_under_cradle"]},
+        {"stl": "09_as5600_cradle.stl", "name": "09_as5600_cradle_1", "x": 138.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["09_as5600_cradle"]},
+        {"stl": "09_as5600_cradle.stl", "name": "09_as5600_cradle_2", "x": 188.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["09_as5600_cradle"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_1", "x": 65.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_2", "x": 105.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_3", "x": 145.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_4", "x": 185.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
     ]
 
-    build_3mf_plate(OUT_DIR / "plate1_baseplate_ender6.3mf", "Plate 1 - Unified Baseplate (TopOpt)", plate1)
-    build_3mf_plate(OUT_DIR / "plate2_gears_and_arm_ender6.3mf", "Plate 2 - Gears, Arm & Shaft (TopOpt)", plate2)
-    build_3mf_plate(OUT_DIR / "plate3_mounts_cradles_feet_ender6.3mf", "Plate 3 - Mounts, Cradles & Feet (TopOpt)", plate3)
+    build_3mf_plate(group_dir / "plate1_baseplate_ender6.3mf", "Plate 1 - Unified Baseplate (TopOpt)", plate1)
+    build_3mf_plate(group_dir / "plate2_gears_and_arm_ender6.3mf", "Plate 2 - Gears, Arm & Shaft (TopOpt)", plate2)
+    build_3mf_plate(group_dir / "plate3_mounts_cradles_feet_ender6.3mf", "Plate 3 - Mounts, Cradles & Feet (TopOpt)", plate3)
 
-    print("\nAll 3 Ender-6 .3mf plates verified (zero collisions, inside 250x250 mm bed, 0 supports).")
+    print("\nAll 12 individual + 3 grouped Ender-6 .3mf files verified (zero collisions, 0 supports).")
 
 
 if __name__ == "__main__":
