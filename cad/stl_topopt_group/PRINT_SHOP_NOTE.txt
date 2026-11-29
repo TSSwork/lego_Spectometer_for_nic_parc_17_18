@@ -1,0 +1,25 @@
+3D Print Shop Order Note (Copy-Paste to Shop)
+=============================================
+Material: PLA (any matte dark color or black preferred for optics, otherwise any PLA is fine)
+Nozzle: 0.4 mm
+Supports: OFF / NO SUPPORTS on all 3 files! (All small slots/holes are designed to self-bridge; supports will block the 1.2 mm optical slit and M3 hex nut slots.)
+Infill: 15% Gyroid (or Cross Hatch)
+
+Files (all pre-oriented flat at Z=0, fit any >= 220x220 mm printer bed):
+1. plate1_baseplate_topopt.stl (1 piece)
+   - Layer height: 0.24 mm (or 0.20 mm)
+   - Walls: 2 walls, 3 top/bottom layers
+   - Brim: 5 mm outer brim ON (prevents corner lift)
+   - Supports: OFF
+
+2. plate2_gears_and_arm_topopt.stl (4 pieces: prism gear, arm, 2 pinions)
+   - Layer height: 0.20 mm (precision gears)
+   - Walls: 3 walls, 3 top/bottom layers
+   - Brim: OFF (no brim on gear teeth!)
+   - Supports: OFF
+
+3. plate3_mounts_cradles_feet_shaft_topopt.stl (11 pieces: mounts, 2x cradles, 4x feet, 1x center shaft pin)
+   - Layer height: 0.20 mm
+   - Walls: 3 walls (gives solid strength on the small center shaft pin & feet)
+   - Brim: 5 mm outer brim ON (anchors the tall narrow center shaft pin; easy to peel off flat edges)
+   - Supports: OFF

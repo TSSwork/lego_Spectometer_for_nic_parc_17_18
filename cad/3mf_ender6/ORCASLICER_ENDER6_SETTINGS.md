@@ -70,6 +70,6 @@ Printing one part at a time avoids long inter-layer cooling times (which cause w
 > **Pro Tip for printing multiple feet (`4× 10_base_foot`) or cradles (`2× 09_as5600_cradle`) on one bed without layer cooling:** In OrcaSlicer → **Others → Special mode → Print sequence**, switch from `By layer` to **`By object`**! The printer finishes Foot #1 completely from bottom to top before moving to Foot #2 — hot, strong layer bonding + zero travel stringing!
 
 ### `cad/3mf_ender6/group/` — Pre-arranged 3-Plate Batch Layout (`250 × 250 mm`)
-1. `group/plate1_baseplate_ender6.3mf` — `01_unified_baseplate` (TopOpt)
-2. `group/plate2_gears_and_arm_ender6.3mf` — `02_prism_table_gear`, `05_manual_detector_arm`, `04_stepper_pinion`, `08_arm_encoder_pinion`, `02b_center_shaft_pin`
-3. `group/plate3_mounts_cradles_feet_ender6.3mf` — `07_laser_mount_block`, `06_arm_slit_head`, `03_sensor_r_diffuser_box`, `11_stepper_under_cradle`, `2× 09_as5600_cradle`, `4× 10_base_foot`
+1. `group/plate1_baseplate_ender6.3mf` — `01_unified_baseplate` (TopOpt) · `5 mm` outer brim
+2. `group/plate2_gears_and_arm_ender6.3mf` — `02_prism_table_gear`, `05_manual_detector_arm`, `04_stepper_pinion`, `08_arm_encoder_pinion` · **No brim** (clean gear teeth!)
+3. `group/plate3_mounts_cradles_feet_ender6.3mf` — `07_laser_mount_block`, `06_arm_slit_head`, `03_sensor_r_diffuser_box`, `11_stepper_under_cradle`, `2× 09_as5600_cradle`, `4× 10_base_foot`, `02b_center_shaft_pin` · optional `5 mm` outer brim (anchors shaft pin)

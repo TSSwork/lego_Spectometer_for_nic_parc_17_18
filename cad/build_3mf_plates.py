@@ -23,6 +23,7 @@ import trimesh
 CAD_DIR = Path(__file__).resolve().parent
 TOPOPT_DIR = CAD_DIR / "stl_topopt"
 OUT_DIR = CAD_DIR / "3mf_ender6"
+GROUP_STL_DIR = CAD_DIR / "stl_topopt_group"
 
 BED_W = 250.0
 BED_D = 250.0
@@ -178,8 +179,42 @@ def build_3mf_plate(out_path: Path, plate_name: str, placements: list[dict]):
         zf.writestr("3D/3dmodel.model", model_xml)
         zf.writestr("Metadata/model_settings.config", model_settings_xml)
 
-    print(f"  [OK] {out_path.name:38s} | {len(placements):2d} parts | {out_path.stat().st_size / 1024:6.1f} KB")
+    print(f"  [OK] {out_path.name:42s} | {len(placements):2d} parts | {out_path.stat().st_size / 1024:6.1f} KB")
     return placed_boxes
+
+
+def build_group_stl(out_path: Path, placements: list[dict]):
+    """
+    Combine pre-arranged parts into a single multi-body binary .stl centered at XY=(0,0), Zmin=0
+    (drops dead-center onto any 220x220 or 250x250 slicer bed!).
+    """
+    meshes = []
+    for pl in placements:
+        m = trimesh.load(str(TOPOPT_DIR / pl["stl"]), force="mesh").copy()
+        rot_deg = pl.get("rot_z_deg", 0.0)
+        if abs(rot_deg) > 1e-6:
+            m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(rot_deg), [0, 0, 1]))
+        bmin, bmax = m.bounds
+        cx, cy = 0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[1] + bmax[1])
+        m.apply_translation([float(pl["x"]) - cx, float(pl["y"]) - cy, -bmin[2]])
+        meshes.append(m)
+
+    combined = trimesh.util.concatenate(meshes)
+    bmin, bmax = combined.bounds
+    combined.apply_translation([-0.5 * (bmin[0] + bmax[0]), -0.5 * (bmin[1] + bmax[1]), -bmin[2]])
+    combined.export(str(out_path))
+
+    ext = combined.extents
+    comps = combined.split(only_watertight=False)
+    all_wt = all(c.is_watertight for c in comps)
+    fits_220 = (ext[0] <= 210.0) and (ext[1] <= 210.0)
+    assert all_wt, f"Non-watertight shell in {out_path.name}!"
+    assert len(comps) == len(placements), f"Expected {len(placements)} bodies in {out_path.name}, got {len(comps)}"
+    assert fits_220, f"{out_path.name} exceeds 220x220 bed: {ext}"
+    print(
+        f"  [OK] {out_path.name:42s} | {len(comps):2d} bodies | {ext[0]:5.1f}x{ext[1]:5.1f}x{ext[2]:4.1f} mm"
+        f" | wt={all_wt} | fits_220={fits_220} | {out_path.stat().st_size / 1024:6.1f} KB"
+    )
 
 
 def main():
@@ -223,8 +258,8 @@ def main():
             [{"stl": f"{pid}.stl", "name": pid, "x": 125.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": ov}],
         )
 
-    # --- 2. GROUPED MULTI-PART PLATES (cad/3mf_ender6/group/) ---
-    print("\nGrouped .3mf plates (cad/3mf_ender6/group/):")
+    # --- 2. GROUPED MULTI-PART PLATES (cad/3mf_ender6/group/ + cad/stl_topopt_group/) ---
+    # Note: 02b_center_shaft_pin sits on Plate 3 (flat mounts/feet) so Plate 2 stays 100% brim-free gears!
     plate1 = [
         {"stl": "01_unified_baseplate.stl", "name": "01_unified_baseplate_topopt", "x": 125.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": part_overrides["01_unified_baseplate"]},
     ]
@@ -233,7 +268,6 @@ def main():
         {"stl": "05_manual_detector_arm.stl", "name": "05_manual_detector_arm_topopt", "x": 115.0, "y": 72.0, "rot_z_deg": 0.0, "overrides": part_overrides["05_manual_detector_arm"]},
         {"stl": "04_stepper_pinion.stl", "name": "04_stepper_pinion_16T", "x": 182.0, "y": 195.0, "rot_z_deg": 0.0, "overrides": part_overrides["04_stepper_pinion"]},
         {"stl": "08_arm_encoder_pinion.stl", "name": "08_arm_encoder_pinion_12T", "x": 182.0, "y": 140.0, "rot_z_deg": 0.0, "overrides": part_overrides["08_arm_encoder_pinion"]},
-        {"stl": "02b_center_shaft_pin.stl", "name": "02b_center_shaft_pin", "x": 218.0, "y": 165.0, "rot_z_deg": 0.0, "overrides": part_overrides["02b_center_shaft_pin"]},
     ]
     plate3 = [
         {"stl": "07_laser_mount_block.stl", "name": "07_laser_mount_block_topopt", "x": 65.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["07_laser_mount_block"]},
@@ -242,17 +276,25 @@ def main():
         {"stl": "11_stepper_under_cradle.stl", "name": "11_stepper_under_cradle", "x": 75.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["11_stepper_under_cradle"]},
         {"stl": "09_as5600_cradle.stl", "name": "09_as5600_cradle_1", "x": 138.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["09_as5600_cradle"]},
         {"stl": "09_as5600_cradle.stl", "name": "09_as5600_cradle_2", "x": 188.0, "y": 122.0, "rot_z_deg": 0.0, "overrides": part_overrides["09_as5600_cradle"]},
-        {"stl": "10_base_foot.stl", "name": "10_base_foot_1", "x": 65.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
-        {"stl": "10_base_foot.stl", "name": "10_base_foot_2", "x": 105.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
-        {"stl": "10_base_foot.stl", "name": "10_base_foot_3", "x": 145.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
-        {"stl": "10_base_foot.stl", "name": "10_base_foot_4", "x": 185.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_1", "x": 55.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_2", "x": 92.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_3", "x": 129.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "10_base_foot.stl", "name": "10_base_foot_4", "x": 166.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
+        {"stl": "02b_center_shaft_pin.stl", "name": "02b_center_shaft_pin", "x": 200.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["02b_center_shaft_pin"]},
     ]
 
+    print("\nGrouped .3mf plates (cad/3mf_ender6/group/):")
     build_3mf_plate(group_dir / "plate1_baseplate_ender6.3mf", "Plate 1 - Unified Baseplate (TopOpt)", plate1)
-    build_3mf_plate(group_dir / "plate2_gears_and_arm_ender6.3mf", "Plate 2 - Gears, Arm & Shaft (TopOpt)", plate2)
-    build_3mf_plate(group_dir / "plate3_mounts_cradles_feet_ender6.3mf", "Plate 3 - Mounts, Cradles & Feet (TopOpt)", plate3)
+    build_3mf_plate(group_dir / "plate2_gears_and_arm_ender6.3mf", "Plate 2 - Gears & Arm (TopOpt, No Brim)", plate2)
+    build_3mf_plate(group_dir / "plate3_mounts_cradles_feet_ender6.3mf", "Plate 3 - Mounts, Cradles, Feet & Shaft (TopOpt)", plate3)
 
-    print("\nAll 12 individual + 3 grouped Ender-6 .3mf files verified (zero collisions, 0 supports).")
+    GROUP_STL_DIR.mkdir(parents=True, exist_ok=True)
+    print("\nGrouped .stl plates (cad/stl_topopt_group/):")
+    build_group_stl(GROUP_STL_DIR / "plate1_baseplate_topopt.stl", plate1)
+    build_group_stl(GROUP_STL_DIR / "plate2_gears_and_arm_topopt.stl", plate2)
+    build_group_stl(GROUP_STL_DIR / "plate3_mounts_cradles_feet_shaft_topopt.stl", plate3)
+
+    print("\nAll 12 individual .3mf + 3 grouped .3mf + 3 grouped .stl files verified (zero collisions, 0 supports).")
 
 
 if __name__ == "__main__":
