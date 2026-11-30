@@ -107,6 +107,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       cursor: pointer; transition: border-color 0.12s;
     }
     .part-item:hover, .part-item.selected { border-color: var(--accent); }
+    .part-item.muted-part { opacity: 0.42; }
+    .mode-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .mode-badge.manual {
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.38);
+    }
     .swatch {
       width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0;
     }
@@ -174,6 +182,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <div class="aside-body">
         <div>
+          <div class="section-title">Drive Mode Tab</div>
+          <div class="btn-grid">
+            <button id="btnModeStepper" type="button" class="active">With Stepper (28BYJ-48)</button>
+            <button id="btnModeManual" type="button">Manual (No Stepper)</button>
+          </div>
+        </div>
+
+        <div>
           <div class="section-title">STL Geometry Variant</div>
           <div class="btn-grid">
             <button id="btnVarTopOpt" type="button" class="active">TopOpt (SIMP −14%)</button>
@@ -192,7 +208,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           </div>
           <div class="ctrl">
             <div class="ctrl-row">
-              <span>Prism Table Angle <strong>i</strong> (3:1 Stepper)</span>
+              <span id="lblPrismAngle">Prism Table Angle <strong>i</strong> (3:1 Stepper)</span>
               <span id="valI" class="mono">48.6°</span>
             </div>
             <input id="slI" type="range" min="0" max="75" step="0.5" value="48.6" />
@@ -213,7 +229,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <input id="chkHardware" type="checkbox" checked />
           </div>
           <div class="toggle-line">
-            <span>Show wiring, Uno &amp; 18650 bench</span>
+            <span id="lblWiring">Show wiring, Uno &amp; 18650 bench</span>
             <input id="chkWiring" type="checkbox" checked />
           </div>
           <div class="toggle-line">
@@ -254,6 +270,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <canvas id="viewport"></canvas>
       <div class="hud-top">
         <div class="hud-pill">
+          <span id="hudMode" class="mode-badge">Stepper · 28BYJ-48</span>
           <span id="hudStatus" style="font-weight:600; color: var(--success);">Minimum Deviation (D = 37.2°)</span>
           <span class="mono" style="color:var(--muted);">n = 1.50</span>
           <span id="hudDev" class="mono">d = 37.2°</span>
@@ -413,6 +430,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     // 3. 28BYJ-48 Stepper Motor dropping into top opening (ears rest on Z = stepper_seat_z = +5 mm!)
+    const stepperHwGroup = new THREE.Group();
+    hwFixed.add(stepperHwGroup);
     {
       const seatZ = M.stepper_seat_z || 5.0;
       const sRad = (M.stepper_angle || 120) * DEG;
@@ -482,7 +501,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       shaft.position.set(M.stepper_shaft[0], M.stepper_shaft[1], seatZ + 5.0);
       motorGrp.add(shaft);
 
-      hwFixed.add(motorGrp);
+      stepperHwGroup.add(motorGrp);
     }
 
     // 4. 2x Purple AS5600 PCBs + Black Square Hall IC Chips + Spinning Red/Blue Diametric Magnets (2.0 mm air gap!)
@@ -647,55 +666,59 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       wiringBench.add(lbl);
     }
 
-    // 3. ULN2003 Stepper Driver Board (with white JST-XH 5P socket)
+    // 3. ULN2003 + LM2596 + 2x 18650 (only needed in Stepper mode! Hidden in Manual USB-Only mode!)
+    const stepperWiringGroup = new THREE.Group();
+    wiringBench.add(stepperWiringGroup);
+
+    // 3a. ULN2003 Stepper Driver Board (with white JST-XH 5P socket)
     {
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(35, 32, 2), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 }));
       pcb.position.set(ulnPos[0], ulnPos[1], deskZ + 2);
-      wiringBench.add(pcb);
+      stepperWiringGroup.add(pcb);
       const jst5 = new THREE.Mesh(new THREE.BoxGeometry(6, 15, 7), new THREE.MeshStandardMaterial({ color: 0xfef9c3 }));
       jst5.position.set(ulnPos[0] + 13, ulnPos[1], deskZ + 6.5);
-      wiringBench.add(jst5);
+      stepperWiringGroup.add(jst5);
       const lbl = makeLabelSprite('ULN2003 Driver', '#15803d');
       lbl.scale.set(34, 8, 1);
       lbl.position.set(ulnPos[0], ulnPos[1], deskZ + 17);
-      wiringBench.add(lbl);
+      stepperWiringGroup.add(lbl);
     }
 
     // 4. LM2596 5V Buck Converter (7.4-8.4V -> 5.0V for Stepper Only!)
     {
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(42, 22, 2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 }));
       pcb.position.set(buckPos[0], buckPos[1], deskZ + 2);
-      wiringBench.add(pcb);
+      stepperWiringGroup.add(pcb);
       const ind = new THREE.Mesh(new THREE.BoxGeometry(11, 11, 7), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
       ind.position.set(buckPos[0] - 4, buckPos[1], deskZ + 6.5);
-      wiringBench.add(ind);
+      stepperWiringGroup.add(ind);
       const lbl = makeLabelSprite('LM2596 5V Buck', '#1d4ed8');
       lbl.scale.set(34, 8, 1);
       lbl.position.set(buckPos[0], buckPos[1], deskZ + 17);
-      wiringBench.add(lbl);
+      stepperWiringGroup.add(lbl);
     }
 
     // 5. 2x 18650 Dual Li-Ion Battery Casing (7.4V - 8.4V)
     {
       const caseBox = new THREE.Mesh(new THREE.BoxGeometry(42, 77, 16), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 }));
       caseBox.position.set(batPos[0], batPos[1], deskZ + 8);
-      wiringBench.add(caseBox);
+      stepperWiringGroup.add(caseBox);
       [-10, 10].forEach((dx) => {
         const cellG = new THREE.CylinderGeometry(9, 9, 65, 20);
         const cell = new THREE.Mesh(cellG, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.2 }));
         cell.position.set(batPos[0] + dx, batPos[1], deskZ + 12);
-        wiringBench.add(cell);
+        stepperWiringGroup.add(cell);
       });
       const lbl = makeLabelSprite('2× 18650 (7.4–8.4V)', '#0369a1');
       lbl.scale.set(42, 8.5, 1);
       lbl.position.set(batPos[0], batPos[1], deskZ + 28);
-      wiringBench.add(lbl);
+      stepperWiringGroup.add(lbl);
     }
 
     // --- Static 3D Wiring Harnesses (Under-Base Routing -> Rear-Left Exit -> JST-XH!) ---
     const exitPt = [-88, 30, -10]; // Rear-left baseplate cable exit!
-    // 28BYJ-48 JST-XH 5P ribbon -> ULN2003
-    addTube(wiringBench, [
+    // 28BYJ-48 JST-XH 5P ribbon -> ULN2003 (stepper mode only)
+    addTube(stepperWiringGroup, [
       [M.stepper_body[0] - 10, M.stepper_body[1] + 10, -4],
       [-86, 62, -10],
       [ulnPos[0] + 13, ulnPos[1], deskZ + 8],
@@ -725,15 +748,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       [bbPos[0] + 22, bbPos[1] + 6, deskZ + 13],
     ], 0xef4444, 1.0);
 
-    // 2x 18650 -> LM2596 Buck (Red +7.4V, Black GND) -> ULN2003 (5V) + Common GND to Breadboard
-    addTube(wiringBench, [[batPos[0] + 6, batPos[1] + 38, deskZ + 12], [buckPos[0] - 18, buckPos[1], deskZ + 6]], 0xdc2626, 1.3);
-    addTube(wiringBench, [[batPos[0] - 6, batPos[1] + 38, deskZ + 12], [buckPos[0] - 18, buckPos[1] - 5, deskZ + 5]], 0x334155, 1.3);
-    addTube(wiringBench, [[buckPos[0] + 20, buckPos[1] + 3, deskZ + 6], [ulnPos[0] - 15, ulnPos[1] + 3, deskZ + 6]], 0xf97316, 1.2);
-    addTube(wiringBench, [[buckPos[0] + 20, buckPos[1] - 4, deskZ + 5], [ulnPos[0] - 15, ulnPos[1] - 4, deskZ + 5], [bbPos[0] - 18, bbPos[1] + 34, deskZ + 10]], 0x475569, 1.1);
+    // 2x 18650 -> LM2596 Buck (Red +7.4V, Black GND) -> ULN2003 (5V) + Common GND to Breadboard (stepper mode only)
+    addTube(stepperWiringGroup, [[batPos[0] + 6, batPos[1] + 38, deskZ + 12], [buckPos[0] - 18, buckPos[1], deskZ + 6]], 0xdc2626, 1.3);
+    addTube(stepperWiringGroup, [[batPos[0] - 6, batPos[1] + 38, deskZ + 12], [buckPos[0] - 18, buckPos[1] - 5, deskZ + 5]], 0x334155, 1.3);
+    addTube(stepperWiringGroup, [[buckPos[0] + 20, buckPos[1] + 3, deskZ + 6], [ulnPos[0] - 15, ulnPos[1] + 3, deskZ + 6]], 0xf97316, 1.2);
+    addTube(stepperWiringGroup, [[buckPos[0] + 20, buckPos[1] - 4, deskZ + 5], [ulnPos[0] - 15, ulnPos[1] - 4, deskZ + 5], [bbPos[0] - 18, bbPos[1] + 34, deskZ + 10]], 0x475569, 1.1);
 
     // Breadboard <-> Arduino Uno jumper bundle (A0, A1, A2, A4/A5, D6, D7, 5V, GND) & ULN2003 D8-D11
     addTube(wiringBench, [[bbPos[0], bbPos[1] - 38, deskZ + 11], [unoPos[0] + 8, unoPos[1] + 22, deskZ + 11]], 0xfacc15, 2.0);
-    addTube(wiringBench, [[ulnPos[0] - 6, ulnPos[1] - 14, deskZ + 6], [-110, -10, deskZ + 10], [unoPos[0] + 20, unoPos[1] + 22, deskZ + 11]], 0x22c55e, 1.5);
+    addTube(stepperWiringGroup, [[ulnPos[0] - 6, ulnPos[1] - 14, deskZ + 6], [-110, -10, deskZ + 10], [unoPos[0] + 20, unoPos[1] + 22, deskZ + 11]], 0x22c55e, 1.5);
 
     // Dynamic flexing wires for BPW34 #1 (OUTWARD from Arm Head spout) and BPW34 #2 (OUTWARD from Diffuser Box spout!)
     let dynWireArm = null;
@@ -974,9 +997,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     // --- UI State & Part List ---
-    const state = { variant: 'topopt', selectedId: null, explode: 0, iDeg: 48.6, armDeg: 37.2, autoTrack: true, showLaser: true, animating: false, lastT: 0 };
+    const STEPPER_ONLY_IDS = new Set(['04_stepper_pinion', '11_stepper_under_cradle']);
+    const state = { driveMode: 'stepper', variant: 'topopt', selectedId: null, explode: 0, iDeg: 48.6, armDeg: 37.2, autoTrack: true, showLaser: true, animating: false, lastT: 0 };
     const el = {
+      btnModeStepper: document.getElementById('btnModeStepper'), btnModeManual: document.getElementById('btnModeManual'),
       btnVarTopOpt: document.getElementById('btnVarTopOpt'), btnVarStd: document.getElementById('btnVarStd'),
+      lblPrismAngle: document.getElementById('lblPrismAngle'), lblWiring: document.getElementById('lblWiring'),
+      hudMode: document.getElementById('hudMode'),
       slExplode: document.getElementById('slExplode'), valExplode: document.getElementById('valExplode'),
       slI: document.getElementById('slI'), valI: document.getElementById('valI'),
       slArm: document.getElementById('slArm'), valArm: document.getElementById('valArm'),
@@ -1007,12 +1034,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (found) {
         const s = found.spec;
         const folder = state.variant === 'topopt' ? 'cad/stl_topopt/' : 'cad/stl/';
-        el.inspector.innerHTML = `<strong>${s.label} (Qty: ${s.qty} · ${s.bbox_mm.join(' × ')} mm · ${partVolLabel(s)})</strong><span>${s.notes} · File: <code>${folder}${s.id}.stl</code></span>`;
+        const skipNote = (state.driveMode === 'manual' && found.stepperOnly) ? ' · <b>Not needed in Manual mode!</b>' : '';
+        el.inspector.innerHTML = `<strong>${s.label} (Qty: ${s.qty} · ${s.bbox_mm.join(' × ')} mm · ${partVolLabel(s)})</strong><span>${s.notes} · File: <code>${folder}${s.id}.stl</code>${skipNote}</span>`;
       }
     }
 
     partEntries.forEach((entry) => {
       const { spec, mesh } = entry;
+      entry.stepperOnly = STEPPER_ONLY_IDS.has(spec.id);
+      entry.userVisible = true;
       const row = document.createElement('div');
       row.className = 'part-item';
       row.dataset.id = spec.id;
@@ -1023,22 +1053,64 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="part-name">${spec.label}</div>
           <div class="part-dim mono"></div>
         </div>`;
+      entry.rowEl = row;
       entry.dimEl = row.querySelector('.part-dim');
-      const cb = row.querySelector('input');
-      cb.addEventListener('click', (e) => { e.stopPropagation(); mesh.visible = cb.checked; });
+      entry.cbEl = row.querySelector('input');
+      entry.cbEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        entry.userVisible = entry.cbEl.checked;
+        mesh.visible = entry.userVisible && !(state.driveMode === 'manual' && entry.stepperOnly);
+      });
       row.addEventListener('click', () => selectPart(spec.id));
       el.partList.appendChild(row);
     });
+
+    function refreshPartRows() {
+      const isManual = state.driveMode === 'manual';
+      partEntries.forEach((entry) => {
+        const { spec, mesh, geomStd, geomTopOpt, dimEl, rowEl, cbEl, stepperOnly } = entry;
+        mesh.geometry = (state.variant === 'topopt' && geomTopOpt) ? geomTopOpt : geomStd;
+        const omitted = isManual && stepperOnly;
+        mesh.visible = entry.userVisible && !omitted;
+        cbEl.checked = entry.userVisible && !omitted;
+        cbEl.disabled = omitted;
+        rowEl.classList.toggle('muted-part', omitted);
+        const badge = (state.variant === 'topopt' && spec.saved_pct) ? ` · TopOpt −${spec.saved_pct}%` : '';
+        const modeTag = omitted ? ' · Skipped (Manual)' : '';
+        dimEl.textContent = `${spec.bbox_mm[0]}×${spec.bbox_mm[1]}×${spec.bbox_mm[2]} mm · ×${spec.qty}${badge}${modeTag}`;
+      });
+    }
+
+    function setDriveMode(mode) {
+      state.driveMode = mode;
+      const isStepper = mode === 'stepper';
+      el.btnModeStepper.classList.toggle('active', isStepper);
+      el.btnModeManual.classList.toggle('active', !isStepper);
+      stepperHwGroup.visible = isStepper;
+      stepperWiringGroup.visible = isStepper;
+      el.lblPrismAngle.innerHTML = isStepper
+        ? 'Prism Table Angle <strong>i</strong> (3:1 Stepper)'
+        : 'Prism Table Angle <strong>i</strong> (Hand-Turned Rim)';
+      el.lblWiring.textContent = isStepper
+        ? 'Show wiring, Uno & 18650 bench'
+        : 'Show wiring & Uno (USB-only bench)';
+      el.hudMode.textContent = isStepper ? 'Stepper · 28BYJ-48' : 'Manual · USB-Only';
+      el.hudMode.classList.toggle('manual', !isStepper);
+      refreshPartRows();
+      if (state.selectedId) {
+        selectPart(state.selectedId);
+      } else {
+        el.inspector.innerHTML = isStepper
+          ? '<strong>Stepper Mode (28BYJ-48 + ULN2003 + 2× 18650)</strong><span>Automated 3:1 prism sweep (0.029°/half-step) + AS5600 #1 angle feedback. All 12 printed STLs installed.</span>'
+          : '<strong>Manual Mode (No Stepper · USB-Only Power!)</strong><span>Drops 28BYJ-48, ULN2003, LM2596, 2× 18650, Part 04 &amp; Part 11. Rotate the 48T prism rim freely by hand on dual 608ZZ bearings while AS5600 #1 reads i at 0.088°!</span>';
+      }
+    }
 
     function setVariant(v) {
       state.variant = v;
       el.btnVarTopOpt.classList.toggle('active', v === 'topopt');
       el.btnVarStd.classList.toggle('active', v === 'standard');
-      partEntries.forEach(({ spec, mesh, geomStd, geomTopOpt, dimEl }) => {
-        mesh.geometry = (v === 'topopt' && geomTopOpt) ? geomTopOpt : geomStd;
-        const badge = (v === 'topopt' && spec.saved_pct) ? ` · TopOpt −${spec.saved_pct}%` : '';
-        dimEl.textContent = `${spec.bbox_mm[0]}×${spec.bbox_mm[1]}×${spec.bbox_mm[2]} mm · ×${spec.qty}${badge}`;
-      });
+      refreshPartRows();
       if (state.selectedId) selectPart(state.selectedId);
       else {
         el.inspector.innerHTML = v === 'topopt'
@@ -1046,8 +1118,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           : '<strong>Viewing Standard Kit (cad/stl/)</strong><span>All 12 STL parts are watertight, fit Ender-6 &amp; Anet A8 (max 196×180 mm), and print flat with zero supports.</span>';
       }
     }
+    el.btnModeStepper.addEventListener('click', () => setDriveMode('stepper'));
+    el.btnModeManual.addEventListener('click', () => setDriveMode('manual'));
     el.btnVarTopOpt.addEventListener('click', () => setVariant('topopt'));
     el.btnVarStd.addEventListener('click', () => setVariant('standard'));
+    setDriveMode('stepper');
     setVariant('topopt');
 
     el.slExplode.addEventListener('input', (e) => { state.explode = +e.target.value; el.valExplode.textContent = `${state.explode}%`; updateKinematicsAndRays(); });
