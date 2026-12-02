@@ -255,7 +255,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
 
         <div>
-          <div class="section-title">3D-Printed LEGO Parts (12 STLs)</div>
+          <div class="section-title">3D-Printed LEGO Parts (13 STLs)</div>
           <div id="partList" class="part-list"></div>
         </div>
       </div>
@@ -518,6 +518,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     const zMagCtr = (M.z_magnet_bot ?? -4.2) + 1.25;
+    const zPinionMagCtr = (M.z_pinion_mag_bot ?? -5.4) + 1.25;
     const zPcbCtr = -(M.base_thick ?? 4.0) - 4.2;
     const zChipCtr = (M.z_ic_top ?? -6.2) - 0.6;
 
@@ -526,11 +527,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     mag1.position.set(0, 0, zMagCtr);
     hwPrism.add(mag1);
 
-    // Magnet #2 inside bottom of 12T arm encoder pinion (rotates 3:1 WITH armPinionPivot at exact 2.0 mm above AS5600 #2!)
+    // Magnet #2 inside bottom of captive 08b_pinion_bottom_shaft (rotates 3:1 WITH armPinionPivot at 0.8 mm above AS5600 #2!)
     const hwArmPinion = new THREE.Group();
     armPinionPivot.add(hwArmPinion);
     const mag2 = makeDiametricMagnet();
-    mag2.position.set(0, 0, zMagCtr);
+    mag2.position.set(0, 0, zPinionMagCtr);
     hwArmPinion.add(mag2);
 
     // Stationary White AS5600 #1 (center) and AS5600 #2 (under arm pinion) with downward straight male header pins + black DuPont plugs!
@@ -873,7 +874,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       });
       hwPrism.position.set(0, 0, 36 * ex);
       mag1.position.set(0, 0, zMagCtr - 24 * ex); // stays tucked inside 02b_center_shaft_pin (+12*ex net!)
-      hwArmPinion.position.set(-16 * ex, -20 * ex, 14 * ex);
+      hwArmPinion.position.set(-16 * ex, -20 * ex, -18 * ex); // stays tucked inside 08b_pinion_bottom_shaft!
       hwArm.position.set(18 * ex, -10 * ex, 10 * ex);
 
       // Update 3D laser beam segments at Z_BEAM

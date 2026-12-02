@@ -18,7 +18,7 @@ Files (all pre-oriented flat at Z=0, fit any >= 220x220 mm printer bed):
    - Brim: OFF (no brim on gear teeth!)
    - Supports: OFF
 
-3. plate3_mounts_cradles_feet_shaft_topopt.stl (11 pieces: mounts, 2x cradles, 4x feet, 1x center shaft pin)
+3. plate3_mounts_cradles_feet_shaft_topopt.stl (12 pieces: mounts, 2x cradles, 4x feet, 1x center shaft pin, 1x arm pinion captive bottom shaft)
    - Layer height: 0.20 mm
    - Walls: 3 walls (gives solid strength on the small center shaft pin & feet)
    - Brim: 5 mm outer brim ON (anchors the tall narrow center shaft pin; easy to peel off flat edges)
