@@ -255,7 +255,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
 
         <div>
-          <div class="section-title">3D-Printed LEGO Parts (13 STLs)</div>
+          <div class="section-title">3D-Printed LEGO Parts (14 STLs)</div>
           <div id="partList" class="part-list"></div>
         </div>
       </div>
@@ -518,7 +518,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     const zMagCtr = (M.z_magnet_bot ?? -4.2) + 1.25;
-    const zPinionMagCtr = (M.z_pinion_mag_bot ?? -5.4) + 1.25;
+    const zPinionMagCtr = (M.z_pinion_mag_bot ?? -6.8) + 1.25;
+    const as2Drop = M.as5600_2_spacer_h ?? 2.0;
     const zPcbCtr = -(M.base_thick ?? 4.0) - 4.2;
     const zChipCtr = (M.z_ic_top ?? -6.2) - 0.6;
 
@@ -527,17 +528,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     mag1.position.set(0, 0, zMagCtr);
     hwPrism.add(mag1);
 
-    // Magnet #2 inside bottom of captive 08b_pinion_bottom_shaft (rotates 3:1 WITH armPinionPivot at 0.8 mm above AS5600 #2!)
+    // Magnet #2 inside bottom of hex-nut glue-in cap 08b (rotates 3:1 WITH armPinionPivot at 1.4 mm above spaced AS5600 #2!)
     const hwArmPinion = new THREE.Group();
     armPinionPivot.add(hwArmPinion);
     const mag2 = makeDiametricMagnet();
     mag2.position.set(0, 0, zPinionMagCtr);
     hwArmPinion.add(mag2);
 
-    // Stationary White AS5600 #1 (center) and AS5600 #2 (under arm pinion) with downward straight male header pins + black DuPont plugs!
-    [ [0, 0, 0], [M.enc_shaft[0], M.enc_shaft[1], Math.PI / 2] ].forEach(([x, y, rz]) => {
+    // Stationary White AS5600 #1 (center, flush) and AS5600 #2 (under arm pinion, spaced down 2.0 mm by Part 8c!)
+    [ [0, 0, 0, 0], [M.enc_shaft[0], M.enc_shaft[1], Math.PI / 2, -as2Drop] ].forEach(([x, y, rz, dz]) => {
       const grp = new THREE.Group();
-      grp.position.set(x, y, 0);
+      grp.position.set(x, y, dz);
       grp.rotation.z = rz;
       // White 23.2 x 22.7 mm AS5600 PCB
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(23.2, 22.7, 1.6), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 }));

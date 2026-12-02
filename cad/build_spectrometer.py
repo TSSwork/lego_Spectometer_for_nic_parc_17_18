@@ -90,9 +90,10 @@ FOOT_H = 25.0                      # Corner feet (Z=-4..-29) -> 20 mm clear belo
 STEPPER_SEAT_Z = 5.0               # Raised drop-in motor flange seat on top of baseplate (Z=0..5 mm)
 COLLAR_OD = 28.0                   # Stationary arm pivot collar OD
 COLLAR_H = 15.0                    # Z = 0.0 to 15.0 (holds 608ZZ at Z = 8.0..15.0)
-Z_IC_TOP = -(BASE_THICK + 2.2)     # -6.2 mm: black AS5600 chip top inside under-base cradle
+Z_IC_TOP = -(BASE_THICK + 2.2)     # -6.2 mm: black AS5600 #1 chip top inside flush under-base cradle
 Z_MAGNET_BOT = Z_IC_TOP + 2.0      # -4.2 mm: exact 2.0 mm air gap above AS5600 #1 chip (center shaft)
-Z_PINION_MAG_BOT = Z_IC_TOP + 0.8  # -5.4 mm: 0.8 mm air gap above AS5600 #2 chip + 1.2 mm captive flange below baseplate!
+AS5600_2_SPACER_H = 2.5            # 2.5 mm M3 spacers under already-printed AS5600 #2 cradle -> IC top at -8.7 mm!
+Z_PINION_MAG_BOT = -7.4            # -7.4 mm: bottom of hex-nut cap (1.3 mm optimal air gap above AS5600 #2 IC!)
 
 ARM_Z0 = 0.5                       # Manual detector arm bottom (0.5 mm clearance above base)
 ARM_THICK = 6.0                    # Arm beam Z = 0.5 to 6.5 (9.5 mm clear under prism table!)
@@ -657,24 +658,50 @@ def build_08_arm_encoder_pinion():
 
 def build_08b_pinion_retention_cap():
     """
-    Part 8b: Tiny Glue-On Bottom Retention Cap for the ALREADY-PRINTED Part 8 Pinion!
-    - Drop your existing Part 8 pinion into the baseplate hole from above.
-    - Let the Ø6x2.5 mm magnet sit halfway out the bottom of Part 8's pocket (self-centers the cap!).
-    - Dab superglue on Part 8's Ø9.4 mm bottom rim and press this cap straight on from underneath!
-    - Stepped design: inner Ø9.2 mm glue boss touches ONLY Part 8 at Z = -4.2 mm, while the outer
-      Ø13.6 mm retention rim sits 0.45 mm clear below the baseplate (Z = -4.45 mm) so glue NEVER
-      wicks onto the baseplate! Bottom at Z = -5.4 mm leaves 0.8 mm clearance above AS5600 #2 IC.
-    Print orientation: flat bottom on bed. 0.0% overhang, ZERO supports (~2 min print)!
+    Part 8b: Hex-Nut Glue-In Retention Cap + Magnet Holder for ALREADY-PRINTED Part 8 Pinion!
+    Zero changes to any existing printed part!
+    - Top solid Ø6.05 x 2.4 mm centering plug (Z = -4.2 .. -1.8) glues straight into the
+      already-printed Ø6.35 mm hole inside Part 8 -> rock-solid, self-centering!
+    - Inner Ø9.2 mm glue shoulder (Z = -4.55 .. -4.2) mates with Part 8's shaft end while
+      the outer 13.6 mm hex-nut retention flange (Z = -7.4 .. -4.55) stays 0.55 mm clear
+      below the baseplate so superglue NEVER sticks to the baseplate!
+    - Bottom Ø6.35 x 2.6 mm magnet pocket (Z = -7.4 .. -4.8) holds the Ø6x2.5 mm magnet
+      flush inside the nut cap, separated from the top plug by a full-width 0.6 mm solid
+      PLA roof (Z = -4.8 .. -4.2) -> 100% single sturdy solid piece!
+    - Pair with 2x 2.5 mm M3 spacers (Part 8c) under already-printed AS5600 #2 cradle so
+      the AS5600 #2 IC sits at exact 1.3 mm air gap below the magnet!
+    Print orientation: flat hex bottom on bed. ZERO supports!
     """
-    z_bot = Z_PINION_MAG_BOT       # -5.4 mm (0.8 mm clear above AS5600 #2 IC at -6.2 mm)
-    rim_h = 0.95                   # Z = -5.4 .. -4.45 mm (0.45 mm glue-safe gap below Z = -4.0 baseplate!)
-    boss_h = Z_MAGNET_BOT - z_bot  # 1.20 mm (Z = -5.4 .. -4.2 mm -> mates flush with Part 8 shaft end!)
-    outer_rim = Pos(0, 0, z_bot + rim_h / 2.0) * Cylinder(6.8, rim_h)     # Ø13.6 mm > Ø10.2 mm baseplate hole!
-    glue_boss = Pos(0, 0, z_bot + boss_h / 2.0) * Cylinder(4.6, boss_h)   # Ø9.2 mm matches Part 8 Ø9.4 mm shaft!
-    part = outer_rim + glue_boss
-    # Center Ø6.35 mm through-bore: slips over the protruding Ø6 mm magnet to self-center automatically!
-    part -= Pos(0, 0, z_bot + boss_h / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, boss_h + 2.0)
+    z_bot = Z_PINION_MAG_BOT       # -7.4 mm (1.3 mm clear above spaced AS5600 #2 IC at -8.7 mm)
+    z_mag_top = z_bot + 2.6        # -4.8 mm (leaves a full-width 0.6 mm solid PLA bridge to -4.2!)
+    z_top_rim = -4.55              # 0.55 mm clear below baseplate underside (-4.0) -> glue-safe!
+    z_shaft_end = Z_MAGNET_BOT     # -4.2 mm (touches already-printed Part 8 shaft end!)
+    z_plug_top = -1.8              # extends 2.4 mm UP into Part 8's Ø6.35 mm pocket!
+
+    # Hex-nut outer body (13.6 mm across flats -> easy to grip with fingers, wider than Ø10.2 mm hole!)
+    hex_nut = hex_prism(13.6, z_top_rim - z_bot, z0=z_bot)
+    # Raised inner Ø9.2 mm glue landing boss (Z = -7.4 .. -4.2)
+    glue_boss = Pos(0, 0, 0.5 * (z_bot + z_shaft_end)) * Cylinder(4.6, z_shaft_end - z_bot)
+    # Solid Ø6.05 mm centering glue plug rising 2.4 mm into already-printed Part 8 hole (overlaps into roof!)
+    glue_plug = Pos(0, 0, 0.5 * (z_mag_top + z_plug_top)) * Cylinder(6.05 / 2.0, z_plug_top - z_mag_top)
+
+    part = hex_nut + glue_boss + glue_plug
+    # Bottom magnet holding pocket (Ø6.35 mm x 2.6 mm deep: Z = -7.4 .. -4.8, cleanly below the solid roof!)
+    part -= Pos(0, 0, 0.5 * ((z_bot - 0.2) + z_mag_top)) * Cylinder((MAGNET_D + 0.35) / 2.0, (z_mag_top - z_bot) + 0.2)
     return Pos(ENC_SHAFT_X, ENC_SHAFT_Y, 0.0) * part
+
+
+def build_08c_as5600_cradle_spacer(cx: float = 0.0, cy: float = 0.0):
+    """
+    Part 8c: 2.5 mm M3 Spacer Washer (print 2x!) for already-printed AS5600 #2 Cradle.
+    Drops AS5600 #2 down by 2.5 mm (IC top at Z = -8.7 mm) so the hex-nut cap (Z = -7.4 mm)
+    and its Ø6x2.5 mm magnet clear the black AS5600 IC by an exact 1.3 mm air gap!
+    Print orientation: flat on bed (~30 sec print). 0.0% overhang, ZERO supports!
+    """
+    z_top = -BASE_THICK
+    h = AS5600_2_SPACER_H
+    ring = Pos(0, 0, z_top - h / 2.0) * (Cylinder(4.5, h) - Cylinder(M3_HOLE_D / 2.0, h + 2.0))
+    return Pos(cx, cy, 0.0) * ring
 
 
 def build_09_as5600_cradle(cx: float = 0.0, cy: float = 0.0, rot_deg: float = 0.0):
@@ -921,13 +948,24 @@ def main():
         },
         {
             "id": "08b_pinion_retention_cap",
-            "label": "Arm Pinion Glue-On Bottom Cap",
+            "label": "Arm Pinion Hex-Nut Cap + Magnet Pocket",
             "qty": 1,
             "color": "#f472b6",
             "group": "arm_pinion",
             "explode": [-16, -20, -18],
-            "notes": "Glues onto bottom of already-printed Part 8 from underneath baseplate; Ø13.6 mm stepped rim stops lift (0.45 mm glue-safe gap).",
+            "notes": "Glue Ø6.05 mm top plug into already-printed Part 8 hole; holds Ø6x2.5 mm magnet in bottom; hex rim stops lift!",
             "shape": build_08b_pinion_retention_cap(),
+            "print_rot": (0, 0, 0),
+        },
+        {
+            "id": "08c_as5600_cradle_spacer",
+            "label": "AS5600 #2 Cradle 2.5mm Spacer (x2)",
+            "qty": 2,
+            "color": "#a78bfa",
+            "group": "fixed",
+            "explode": [-16, -20, -22],
+            "notes": "Print 2x 2.5 mm M3 washers for AS5600 #2 cradle ears -> gives exact 1.3 mm air gap below hex-nut cap magnet!",
+            "shape": build_08c_as5600_cradle_spacer(0.0, 0.0),
             "print_rot": (0, 0, 0),
         },
         {
@@ -994,11 +1032,15 @@ def main():
             f" | wt={info['watertight']} | bed={info['fits_anet_a8']} | ovh={info['overhang_pct']:4.1f}% | {info['volume_cm3']:5.1f} cm3"
         )
 
-        # For 3D viewer, export assembled-coordinate mesh (plus duplicate instances for x2 cradle / x4 feet)
+        # For 3D viewer, export assembled-coordinate mesh (plus duplicate instances for x2 cradle / x4 feet / x2 spacers)
         if pid == "09_as5600_cradle":
             c1 = build_09_as5600_cradle(0.0, 0.0, 0.0)
-            c2 = build_09_as5600_cradle(ENC_SHAFT_X, ENC_SHAFT_Y, 90.0)
+            c2 = Pos(0, 0, -AS5600_2_SPACER_H) * build_09_as5600_cradle(ENC_SHAFT_X, ENC_SHAFT_Y, 90.0)
             mesh_data = shape_to_threejs_mesh(c1 + c2, linear_deflection=0.30)
+        elif pid == "08c_as5600_cradle_spacer":
+            s1 = build_08c_as5600_cradle_spacer(ENC_SHAFT_X - 18.5, ENC_SHAFT_Y)
+            s2 = build_08c_as5600_cradle_spacer(ENC_SHAFT_X + 18.5, ENC_SHAFT_Y)
+            mesh_data = shape_to_threejs_mesh(s1 + s2, linear_deflection=0.25)
         elif pid == "10_base_foot":
             feet_all = None
             for (fx, fy) in FOOT_COORDS:
@@ -1048,6 +1090,7 @@ def main():
             "z_ic_top": round(Z_IC_TOP, 2),
             "z_magnet_bot": round(Z_MAGNET_BOT, 2),
             "z_pinion_mag_bot": round(Z_PINION_MAG_BOT, 2),
+            "as5600_2_spacer_h": AS5600_2_SPACER_H,
         },
         "parts": viewer_parts,
     }
