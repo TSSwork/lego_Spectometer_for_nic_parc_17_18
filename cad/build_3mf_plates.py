@@ -299,7 +299,16 @@ def main():
     build_group_stl(GROUP_STL_DIR / "plate2_gears_and_arm_topopt.stl", plate2)
     build_group_stl(GROUP_STL_DIR / "plate3_mounts_cradles_feet_shaft_topopt.stl", plate3)
 
-    print("\nAll 12 individual .3mf + 3 grouped .3mf + 3 grouped .stl files verified (zero collisions, 0 supports).")
+    # Standalone 3-piece upgrade patch STL (1x hex-nut cap + 2x 2.5mm AS5600 #2 spacers) for already-printed kits!
+    patch_3 = [
+        {"stl": "08b_pinion_retention_cap.stl", "name": "08b_pinion_retention_cap", "x": 110.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": part_overrides["08b_pinion_retention_cap"]},
+        {"stl": "08c_as5600_cradle_spacer.stl", "name": "08c_as5600_cradle_spacer_1", "x": 130.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": part_overrides["08c_as5600_cradle_spacer"]},
+        {"stl": "08c_as5600_cradle_spacer.stl", "name": "08c_as5600_cradle_spacer_2", "x": 146.0, "y": 125.0, "rot_z_deg": 0.0, "overrides": part_overrides["08c_as5600_cradle_spacer"]},
+    ]
+    build_group_stl(GROUP_STL_DIR / "patch_pinion_cap_and_2x_spacers.stl", patch_3)
+    build_3mf_plate(group_dir / "patch_pinion_cap_and_2x_spacers.3mf", "Patch - Pinion Hex Cap & 2x Spacers", patch_3)
+
+    print("\nAll individual .3mf + grouped .3mf + grouped .stl + 3-piece patch files verified (zero collisions, 0 supports).")
 
 
 if __name__ == "__main__":
