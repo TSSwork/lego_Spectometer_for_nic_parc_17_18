@@ -244,7 +244,7 @@ def main():
         "06_arm_slit_head": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
         "07_laser_mount_block": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
         "08_arm_encoder_pinion": {**common_std, "wall_loops": "3", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "no_brim"},
-        "08b_pinion_bottom_shaft": {**common_std, "wall_loops": "4", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "no_brim"},
+        "08b_pinion_retention_cap": {**common_std, "wall_loops": "4", "top_shell_layers": "4", "bottom_shell_layers": "4", "brim_type": "no_brim"},
         "09_as5600_cradle": {**common_std, "wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
         "10_base_foot": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
         "11_stepper_under_cradle": {**common_std, "wall_loops": "3", "top_shell_layers": "3", "bottom_shell_layers": "3", "brim_type": "no_brim"},
@@ -282,7 +282,7 @@ def main():
         {"stl": "10_base_foot.stl", "name": "10_base_foot_3", "x": 129.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
         {"stl": "10_base_foot.stl", "name": "10_base_foot_4", "x": 166.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["10_base_foot"]},
         {"stl": "02b_center_shaft_pin.stl", "name": "02b_center_shaft_pin", "x": 200.0, "y": 62.0, "rot_z_deg": 0.0, "overrides": part_overrides["02b_center_shaft_pin"]},
-        {"stl": "08b_pinion_bottom_shaft.stl", "name": "08b_pinion_bottom_shaft", "x": 218.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["08b_pinion_bottom_shaft"]},
+        {"stl": "08b_pinion_retention_cap.stl", "name": "08b_pinion_retention_cap", "x": 218.0, "y": 185.0, "rot_z_deg": 0.0, "overrides": part_overrides["08b_pinion_retention_cap"]},
     ]
 
     print("\nGrouped .3mf plates (cad/3mf_ender6/group/):")

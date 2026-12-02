@@ -721,7 +721,7 @@ def main():
         ("03_sensor_r_diffuser_box", 1),
         ("04_stepper_pinion", 1),
         ("08_arm_encoder_pinion", 1),
-        ("08b_pinion_bottom_shaft", 1),
+        ("08b_pinion_retention_cap", 1),
         ("09_as5600_cradle", 2),
         ("10_base_foot", 4),
         ("11_stepper_under_cradle", 1),

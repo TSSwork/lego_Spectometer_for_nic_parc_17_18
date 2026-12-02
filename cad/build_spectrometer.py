@@ -636,50 +636,44 @@ def build_07_laser_mount_block():
 
 def build_08_arm_encoder_pinion():
     """
-    Part 8: Top 12-tooth m=2.0 Pinion Gear (driven 3:1 by manual arm sector).
-    Slides DOWN onto Part 8b's Double-D keyed stub from above the baseplate, sandwiching
-    the 4 mm baseplate cleanly between Part 8's top thrust collar and Part 8b's bottom
-    Ø13 mm retention flange so the pinion can NEVER lift out or unmesh when turning the arm!
-    Print orientation: gear face flat on bed. ZERO supports!
+    Part 8: Original 12-tooth m=2.0 Pinion Gear driven 3:1 by the manual arm gear sector,
+    with a STURDY Ø9.4 mm shaft (1.5 mm thick walls around the Ø6.35 mm magnet pocket!)
+    dropping through the Ø10.2 mm baseplate hole down to Z_MAGNET_BOT (-4.2 mm).
+    Retained from underneath by glue-on Part 8b (08b_pinion_retention_cap) so it can
+    NEVER lift out when turning the arm!
+    Print orientation: gear face down. ZERO supports!
     """
     gear = make_spur_gear(Z_ENC_PINION, GEAR_M, ARM_THICK, z0=ARM_Z0)
+    z_bot = Z_MAGNET_BOT
+    shaft_h = ARM_Z0 - z_bot
+    shaft = Pos(0, 0, z_bot + shaft_h / 2.0) * Cylinder(4.7, shaft_h)  # Ø9.4 mm -> 1.5 mm solid wall!
     # Thrust collar under gear resting on baseplate top (Z = 0..0.5, Ø13 mm > Ø10.2 mm hole)
     thrust = Pos(0, 0, 0.25) * Cylinder(6.5, 0.5)
-    part = gear + thrust
-    # Through Double-D keyed bore matching Part 8b stub (Ø8.05 mm, 6.05 mm across flats)
-    key_cyl = Pos(0, 0, ARM_Z0 + ARM_THICK / 2.0) * Cylinder(8.05 / 2.0, ARM_THICK + 4.0)
-    key_flat = Pos(0, 0, ARM_Z0 + ARM_THICK / 2.0) * Box(6.05, 10.0, ARM_THICK + 4.0)
-    part -= (key_cyl & key_flat)
+    part = gear + shaft + thrust
+    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (1.5 mm sturdy wall around pocket!)
+    part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
     return Pos(ENC_SHAFT_X, ENC_SHAFT_Y, 0.0) * part
 
 
-def build_08b_pinion_bottom_shaft():
+def build_08b_pinion_retention_cap():
     """
-    Part 8b: Captive Bottom Retention Shaft + Magnet #2 Cup for the Arm Encoder Pinion!
-    Inserts UP from underneath the baseplate before bolting on AS5600 #2 cradle:
-    - Bottom Ø13.0 mm flange (Z = -5.4..-4.2, 1.2 mm thick) is wider than the Ø10.2 mm hole
-      with 0.2 mm axial running clearance below the baseplate -> ZERO lift, ZERO wobble!
-    - Top Double-D keyed stub (Z = 0..+6.4) locks into Part 8 (add 1 tiny drop of superglue
-      on the top tip after pressing Part 8 on for a permanent captive sandwich).
-    - Bottom magnet recess holds Ø6x2.5 mm Diametric Magnet #2 at 0.8 mm above AS5600 #2 IC
-      (right inside AS5600's 0.3-5.0 mm optimal spec!).
-    Print orientation: standing upright flat on its Ø13.0 mm bottom flange. ZERO supports!
+    Part 8b: Tiny Glue-On Bottom Retention Cap for the ALREADY-PRINTED Part 8 Pinion!
+    - Drop your existing Part 8 pinion into the baseplate hole from above.
+    - Let the Ø6x2.5 mm magnet sit halfway out the bottom of Part 8's pocket (self-centers the cap!).
+    - Dab superglue on Part 8's Ø9.4 mm bottom rim and press this cap straight on from underneath!
+    - Stepped design: inner Ø9.2 mm glue boss touches ONLY Part 8 at Z = -4.2 mm, while the outer
+      Ø13.6 mm retention rim sits 0.45 mm clear below the baseplate (Z = -4.45 mm) so glue NEVER
+      wicks onto the baseplate! Bottom at Z = -5.4 mm leaves 0.8 mm clearance above AS5600 #2 IC.
+    Print orientation: flat bottom on bed. 0.0% overhang, ZERO supports (~2 min print)!
     """
     z_bot = Z_PINION_MAG_BOT       # -5.4 mm (0.8 mm clear above AS5600 #2 IC at -6.2 mm)
-    flange_h = 1.2                 # Z = -5.4 .. -4.2 mm (0.2 mm running play below Z = -4.0 baseplate!)
-    flange = Pos(0, 0, z_bot + flange_h / 2.0) * Cylinder(6.5, flange_h)  # Ø13.0 mm > Ø10.2 mm hole!
-    # Smooth bearing journal inside Ø10.2 mm baseplate hole (Z = -4.2 .. 0.0 mm, Ø9.4 mm)
-    journal_z0 = z_bot + flange_h  # -4.2 mm
-    journal_h = -journal_z0        # 4.2 mm
-    journal = Pos(0, 0, journal_z0 + journal_h / 2.0) * Cylinder(4.7, journal_h)
-    # Top Double-D keyed stub (Z = 0.0 .. +6.4 mm, Ø7.8 mm with 5.8 mm across flats)
-    stub_h = ARM_Z0 + ARM_THICK - 0.1  # 6.4 mm (flush inside Part 8 top at Z = 6.5)
-    stub_cyl = Pos(0, 0, stub_h / 2.0) * Cylinder(7.8 / 2.0, stub_h)
-    stub_flat = Pos(0, 0, stub_h / 2.0) * Box(5.8, 10.0, stub_h + 1.0)
-    stub = stub_cyl & stub_flat
-    part = flange + journal + stub
-    # Bottom recess for Ø6x2.5 mm Diametric Magnet #2 (2.6 mm solid PLA bridge above pocket!)
-    part -= Pos(0, 0, z_bot + (MAGNET_H + 0.3) / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, MAGNET_H + 0.5)
+    rim_h = 0.95                   # Z = -5.4 .. -4.45 mm (0.45 mm glue-safe gap below Z = -4.0 baseplate!)
+    boss_h = Z_MAGNET_BOT - z_bot  # 1.20 mm (Z = -5.4 .. -4.2 mm -> mates flush with Part 8 shaft end!)
+    outer_rim = Pos(0, 0, z_bot + rim_h / 2.0) * Cylinder(6.8, rim_h)     # Ø13.6 mm > Ø10.2 mm baseplate hole!
+    glue_boss = Pos(0, 0, z_bot + boss_h / 2.0) * Cylinder(4.6, boss_h)   # Ø9.2 mm matches Part 8 Ø9.4 mm shaft!
+    part = outer_rim + glue_boss
+    # Center Ø6.35 mm through-bore: slips over the protruding Ø6 mm magnet to self-center automatically!
+    part -= Pos(0, 0, z_bot + boss_h / 2.0) * Cylinder((MAGNET_D + 0.35) / 2.0, boss_h + 2.0)
     return Pos(ENC_SHAFT_X, ENC_SHAFT_Y, 0.0) * part
 
 
@@ -916,24 +910,24 @@ def main():
         },
         {
             "id": "08_arm_encoder_pinion",
-            "label": "Arm Encoder Pinion (12T Keyed Gear)",
+            "label": "Arm Encoder Pinion (12T + Shaft)",
             "qty": 1,
             "color": "#ec4899",
             "group": "arm_pinion",
             "explode": [-16, -20, 16],
-            "notes": "Driven 3:1 by manual arm sector; locks onto Part 8b Double-D stub from above so it can NEVER lift out!",
+            "notes": "Original 12T pinion with Ø9.4 mm shaft & magnet pocket; locked from underneath by glue-on cap Part 8b.",
             "shape": build_08_arm_encoder_pinion(),
             "print_rot": (180, 0, 0),
         },
         {
-            "id": "08b_pinion_bottom_shaft",
-            "label": "Arm Pinion Captive Shaft + Magnet #2",
+            "id": "08b_pinion_retention_cap",
+            "label": "Arm Pinion Glue-On Bottom Cap",
             "qty": 1,
             "color": "#f472b6",
             "group": "arm_pinion",
             "explode": [-16, -20, -18],
-            "notes": "Inserts UP from under baseplate; Ø13 mm bottom flange locks Part 8 down axially (0.2 mm play, 0.8 mm magnet gap).",
-            "shape": build_08b_pinion_bottom_shaft(),
+            "notes": "Glues onto bottom of already-printed Part 8 from underneath baseplate; Ø13.6 mm stepped rim stops lift (0.45 mm glue-safe gap).",
+            "shape": build_08b_pinion_retention_cap(),
             "print_rot": (0, 0, 0),
         },
         {
