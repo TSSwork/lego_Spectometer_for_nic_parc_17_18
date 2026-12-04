@@ -12,3 +12,4 @@ __pycache__/
 cad/_tmp_mesh.stl
 .DS_Store
 Thumbs.db
+*.zip
